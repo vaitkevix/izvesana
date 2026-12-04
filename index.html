@@ -1813,7 +1813,7 @@
 <script>
 
   const PAGE = 25;
-  const state = { ai:false, aiCmp:{}, aiA:null, aiSum:{}, addresses:[], people:[], sia:[], tasks:[], cancelled:[], pin:'', loaded:false,
+  const state = { ai:false, aiCmp:{}, aiA:null, aiSum:{}, addresses:[], people:[], sia:[], phones:{}, tasks:[], cancelled:[], pin:'', loaded:false,
                   geo:{ coords:{}, pending:{}, status:'idle', here:null, base:null, baseName:'', baseChecked:false }, carrierSort:'near', filter:'pending', mine:false, open:{}, q:'', unlocked:false, tab:'new-task',
                   limit:PAGE, sig:'', loading:false, lastLoad:0,
                   statYear:null, statMonth:'all', statKind:'all', listKind:'all', carrierKind:'all', addrQ:'', statsDirty:true, addrRows:[] };
@@ -2446,6 +2446,7 @@
     state.addresses = data.addresses || []; state.combos = null; state.canonC = null;
     state.people = data.people || [];
     state.sia = data.siaList || [];
+    state.phones = data.phones || {};   // tikai ar portāla sesiju (Worker izņem viesiem)
     state.ai = !!data.ai;
     document.querySelectorAll('.ai-only').forEach(e => { e.hidden = !state.ai; });
     const opts = (list, ph) => `<option value="">${ph}</option>` + list.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
@@ -2800,20 +2801,29 @@
   function cancelTaskAsk(id){
     const t = findTask(id);
     if (!t) return;
-    ask({
-      title: 'Atcelt pieteikumu?',
-      html: `<b>${esc(t.address)}</b><br>${esc(t.date)} · ${KIND_NAME[kindOf(t)]}<br><br>Izvedējs to vairs neredzēs. Atcelto pieteikumu var atjaunot sadaļā “Atcelti”.`,
-      ok: 'Atcelt pieteikumu', cancel: 'Paturēt', danger: true
-    }).then(yes => { if (yes) setCancelled(id, true); });
+    dlgOpen(`<h3>Atcelt pieteikumu?</h3><p><b>${esc(t.address)}</b><br>${esc(t.date)} · ${KIND_NAME[kindOf(t)]}<br><br>Izvedējs to vairs neredzēs. Atcelto pieteikumu var atjaunot sadaļā “Atcelti”.</p>
+      <div class="field"><label class="label" for="cancelWhy">Iemesls <span class="req">· obligāti</span></label>
+        <textarea class="textarea" id="cancelWhy" maxlength="300" placeholder="Piem., iedzīvotāji jau aizveda paši"></textarea></div>
+      <div class="dlg-actions">
+        <button type="button" class="btn btn-ghost" onclick="dlgClose(false)">Paturēt</button>
+        <button type="button" class="btn btn-danger" onclick="cancelSend()">Atcelt pieteikumu</button>
+      </div>`);
+    window.__cancelId = id;
+    setTimeout(() => { const el = document.getElementById('cancelWhy'); if (el) el.focus(); }, 60);
   }
-  function setCancelled(id, cancel){
+  function cancelSend(){
+    const el = document.getElementById('cancelWhy'), why = el ? el.value.replace(/\s+/g, ' ').trim() : '';
+    if (!why){ toast('Norādiet atcelšanas iemeslu', 'err'); if (el) el.focus(); return; }
+    dlgClose(true); setCancelled(window.__cancelId, true, why);
+  }
+  function setCancelled(id, cancel, reason){
     google.script.run
       .withSuccessHandler(res => {
         if (res && res.status === 'success'){ toast(cancel ? 'Pieteikums atcelts' : 'Pieteikums atjaunots'); useTasks(res); }
         else toast('Kļūda: ' + ((res && res.message) || 'nezināma kļūda'), 'err');
       })
       .withFailureHandler(err => toast('Kļūda: ' + err.message, 'err'))
-      .setTaskCancelled(id, cancel);
+      .setTaskCancelled(id, cancel, reason || '');
   }
 
 
@@ -2912,7 +2922,21 @@
   function problemHtml(t){
     if (!t.problem || isDone(t) || isCancelled(t)) return '';
     const m = /^(\d\d\.\d\d\.\d{4} \d\d:\d\d) · ([\s\S]*)$/.exec(t.problem);
-    return `<div class="prob-note"><b>Izvedējs nevarēja izvest${m ? ' · ' + esc(m[1]) : ''}</b>${esc(m ? m[2] : t.problem)}</div>`;
+    return `<div class="prob-note"><b>Izvedējs nevarēja izvest${m ? ' · ' + esc(m[1]) : ''}</b>${esc(m ? m[2] : t.problem)}</div>`
+      + (t.problemPhoto ? thumbsHtml(t.problemPhoto, 'Bilde (nevarēja izvest)', '', 'prob') : '');
+  }
+  /* Atcelšanas iemesls: «dd.mm.gggg hh:mm · Vārds · iemesls» */
+  function cancelHtml(t){
+    if (!isCancelled(t) || !t.cancelled) return '';
+    const m = /^(\d\d\.\d\d\.\d{4} \d\d:\d\d)(?: · ([\s\S]*))?$/.exec(t.cancelled);
+    return `<div class="note"><b>Atcelts${m ? ' · ' + esc(m[1]) : ''}:</b> ${esc(m ? (m[2] || 'iemesls nav norādīts') : t.cancelled)}</div>`;
+  }
+  /* Zvanīt pasūtītājam (tālruņi tikai ielogotiem — no getBoot lists.phones) */
+  function phoneOf(t){ return (state.phones || {})[String(t.requester || '').trim()] || ''; }
+  function telHref(tel){ return 'tel:' + String(tel).replace(/[^\d+]/g, ''); }
+  function callLink(t){
+    const tel = phoneOf(t);
+    return tel ? `<a class="chip-link ghost call" href="${telHref(tel)}" aria-label="Zvanīt pasūtītājam ${esc(t.requester)}">${IC.phoneSm} Zvanīt</a>` : '';
   }
   function historyHtml(t){
     let lines = String(t.history || '').split('\n').filter(Boolean);
@@ -3357,6 +3381,7 @@
         </div>
         ${t.comment ? `<div class="note">${esc(t.comment)}</div>` : ''}
         ${problemHtml(t)}
+        ${cancelHtml(t)}
         <div class="links">
           <a class="chip-link map" href="${mapsUrl(t.address)}" target="_blank">${IC.pin} Kartē</a>
           ${photoChip(t.photoBefore, 'Bilde pirms', t.id, 'before')}
@@ -4074,6 +4099,7 @@
         <div class="links">
           <a class="chip-link nav-main" href="${navUrl(t.address)}" target="_blank">${IC.pin} Navigēt</a>
           <a class="chip-link waze" href="${wazeUrl(t.address)}" target="_blank" aria-label="Atvērt Waze">${IC.waze} Waze</a>
+          ${callLink(t)}
           <button type="button" class="chip-link ghost" onclick="problemAsk(${r})">${IC.alertSm} Nevarēja izvest</button>
           <button type="button" class="chip-link ghost" data-id="${esc(t.id)}" onclick="editTask(this.dataset.id)">${IC.edit} Labot</button>
           <button type="button" class="chip-link danger" data-id="${esc(t.id)}" onclick="deleteTaskAsk(this.dataset.id)" aria-label="Dzēst">${IC.x}</button>
@@ -4265,10 +4291,12 @@
       <div class="reasons">${PROBLEM_REASONS.map((x, i) => `<label><input type="radio" name="prob" value="${esc(x)}" ${i === 0 ? 'checked' : ''}> ${esc(x)}</label>`).join('')}</div>
       <div class="field"><label class="label" for="probC">Komentārs <span class="opt">· nav obligāti</span></label>
         <textarea class="textarea" id="probC" placeholder="Piem., vārti slēgti, atbraukšu pirmdien"></textarea></div>
+      <div class="field"><span class="label">Bilde <span class="opt">· nav obligāti</span></span>${dropzone('prob')}</div>
       <div class="dlg-actions">
         <button type="button" class="btn btn-ghost" onclick="dlgClose(false)">Atcelt</button>
         <button type="button" class="btn btn-warn" id="probOk" onclick="problemSend()">Saglabāt</button>
-      </div>`).then(() => {});
+      </div>`).then(() => { delete photos.prob; delete photoT.prob; });
+    delete photos.prob; delete photoT.prob;
     window.__probTask = task;
   }
   function problemSend(){
@@ -4277,6 +4305,7 @@
     const reason = sel ? sel.value : '';
     if (!reason) return toast('Izvēlieties iemeslu', 'err');
     const comment = (document.getElementById('probC') || {}).value || '';
+    if (processing > 0) return toast('Bilde vēl tiek apstrādāta, uzgaidiet', 'err');
     const btn = document.getElementById('probOk');
     setBusy(btn, true, 'Saglabā…');
     google.script.run
@@ -4293,7 +4322,7 @@
         }
       })
       .withFailureHandler(err => { setBusy(btn, false, 'Saglabāt'); toast('Kļūda: ' + err.message, 'err'); })
-      .reportProblem({ id: task.id, pin: state.pin, reason: reason, comment: comment });
+      .reportProblem({ id: task.id, pin: state.pin, reason: reason, comment: comment, photo: (photos.prob || []).slice(0, 3) });
   }
 
   function typicalM3(addr, k, exceptId){
@@ -4444,9 +4473,10 @@
     if (!r || r.status !== 'success'){ b.innerHTML = '<p class="hint">' + esc((r && r.message) || 'Nav pieejams') + '</p>'; return; }
     state.reg = r.list || [];
     const ikTxt = (n) => n % 7 === 0 ? (n / 7 === 1 ? 'katru nedēļu' : 'ik ' + n / 7 + ' ned.') : 'ik ' + n + ' d.';
+    const monOpts = () => REG_MON.map((m, i) => `<option value="${i + 1}">${m}</option>`).join('');
     const opts = state.addresses.map(a => '<option value="' + esc(a) + '">').join('');
     b.innerHTML = (state.reg.length ? '<div class="list">' + state.reg.map(x => `<div class="reg-row" style="display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line,#e5e7eb)">
-        <div style="min-width:0"><b style="display:block;overflow-wrap:anywhere">${esc(x.adrese)}</b><small class="hint">${ikTxt(x.ik)} · nākamais ${esc(x.nakamais.split('-').reverse().join('.'))}${x.komentars ? ' · ' + esc(x.komentars) : ''}${x.aktivs ? '' : ' · <b>apturēts</b>'}</small></div>
+        <div style="min-width:0"><b style="display:block;overflow-wrap:anywhere">${esc(x.adrese)}</b><small class="hint">${ikTxt(x.ik)}${regSeasonTxt(x) ? ' · ' + esc(regSeasonTxt(x)) : ''} · nākamais ${esc(x.nakamais.split('-').reverse().join('.'))}${x.komentars ? ' · ' + esc(x.komentars) : ''}${x.aktivs ? '' : ' · <b>apturēts</b>'}</small></div>
         <span style="display:flex;gap:6px;flex:none"><button type="button" class="chip-link ghost" data-id="${esc(x.id)}" onclick="regEdit(this.dataset.id)">${IC.edit}</button>
         <button type="button" class="chip-link ghost" data-id="${esc(x.id)}" onclick="regToggle(this.dataset.id)">${x.aktivs ? 'Apturēt' : 'Ieslēgt'}</button></span></div>`).join('') + '</div>' : '<p class="hint">Vēl nav neviena. Piem., adresei katru otro nedēļu izvest lapas.</p>')
       + `<div id="regForm" style="margin-top:14px"><input type="hidden" id="rg_id">
@@ -4454,19 +4484,36 @@
         <div class="field" style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap"><div style="flex:1;min-width:110px"><label class="label" for="rg_n">Ik</label><input class="input" id="rg_n" type="number" min="1" max="52" value="2"></div>
           <div style="flex:1;min-width:120px"><select class="select" id="rg_u"><option value="7">nedēļas</option><option value="1">dienas</option></select></div>
           <div style="flex:1;min-width:140px"><label class="label" for="rg_next">Nākamais</label><input class="input" id="rg_next" type="date"></div></div>
+        <div class="field"><span class="label">Sezona <span class="opt">· pieteikumi tikai šajos mēnešos; visu gadu = janvāris–decembris</span></span>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select class="select" id="rg_no" aria-label="Sezona no mēneša" style="flex:1;min-width:120px">${monOpts()}</select>
+            <span class="hint" aria-hidden="true">–</span>
+            <select class="select" id="rg_lidz" aria-label="Sezona līdz mēnesim" style="flex:1;min-width:120px">${monOpts()}</select></div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button type="button" class="chip-link ghost" onclick="regSeasonSet(9,11)">Lapu sezona (sept.–nov.)</button>
+            <button type="button" class="chip-link ghost" onclick="regSeasonSet(1,12)">Visu gadu</button></div></div>
         <div class="field"><label class="label" for="rg_kom">Komentārs <span class="opt">· nav obligāti</span></label><input class="input" id="rg_kom" placeholder="Piem., lapu maisi pie vārtiem"></div>
         <button type="button" class="btn btn-primary btn-block" id="rg_save" onclick="regSave()">Saglabāt regulāro pieteikumu</button></div>`;
+    regSeasonSet(1, 12);
+  }
+  const REG_MON = ['janvāris', 'februāris', 'marts', 'aprīlis', 'maijs', 'jūnijs', 'jūlijs', 'augusts', 'septembris', 'oktobris', 'novembris', 'decembris'];
+  function regSeasonTxt(x){
+    const a = +x.no_men || 1, b = +x.lidz_men || 12;
+    return a === 1 && b === 12 ? '' : 'sezona ' + REG_MON[a - 1].slice(0, 3) + '.–' + REG_MON[b - 1].slice(0, 3) + '.';
+  }
+  function regSeasonSet(a, b){
+    const n = document.getElementById('rg_no'), l = document.getElementById('rg_lidz');
+    if (n) n.value = String(a); if (l) l.value = String(b);
   }
   function regEdit(id){
     const x = (state.reg || []).find(r => r.id === id); if (!x) return;
     const w = x.ik % 7 === 0; document.getElementById('rg_id').value = x.id; document.getElementById('rg_addr').value = x.adrese;
     document.getElementById('rg_n').value = w ? x.ik / 7 : x.ik; document.getElementById('rg_u').value = w ? '7' : '1';
     document.getElementById('rg_next').value = x.nakamais; document.getElementById('rg_kom').value = x.komentars || '';
+    regSeasonSet(+x.no_men || 1, +x.lidz_men || 12);
     document.getElementById('regForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
   function regSave(){
     const g = (i) => document.getElementById(i).value, id = g('rg_id'), old = (state.reg || []).find(r => r.id === id);
-    const d = { id, adrese: g('rg_addr').trim(), ik: (+g('rg_n') || 0) * (+g('rg_u') || 1), nakamais: g('rg_next'), komentars: g('rg_kom').trim(), aktivs: old ? old.aktivs : 1 };
+    const d = { id, adrese: g('rg_addr').trim(), ik: (+g('rg_n') || 0) * (+g('rg_u') || 1), nakamais: g('rg_next'), komentars: g('rg_kom').trim(), aktivs: old ? old.aktivs : 1, no_men: +g('rg_no') || 1, lidz_men: +g('rg_lidz') || 12 };
     if (!d.adrese) return toast('Norādiet adresi', 'err');
     const btn = document.getElementById('rg_save'); btn.disabled = true;
     google.script.run.withSuccessHandler(r => { if (r && r.status === 'success'){ toast('Saglabāts', 'ok'); regDraw(r); } else { btn.disabled = false; toast((r && r.message) || 'Kļūda', 'err'); } })
@@ -4555,7 +4602,7 @@
     const steps = [`<div class="tl-s ok">Pieteikts<small>${short(t.date)}</small></div>`];
     if (t.problem && !isCancelled(t)) steps.push(`<div class="tl-s warn">Nevarēja izvest<small>${short(t.problem)}</small></div>`);
     if (isDone(t)) steps.push(`<div class="tl-s ok">Izpildīts<small>${short(t.doneAt) || '&nbsp;'}</small></div>`);
-    else if (isCancelled(t)) steps.push(`<div class="tl-s bad">Atcelts<small>&nbsp;</small></div>`);
+    else if (isCancelled(t)) steps.push(`<div class="tl-s bad">Atcelts<small>${short(t.cancelled) || '&nbsp;'}</small></div>`);
     else steps.push(`<div class="tl-s now">Gaida izvešanu<small>${t.deadline ? 'līdz ' + short(t.deadline) : '&nbsp;'}</small></div>`);
     return '<div class="tl">' + steps.join('') + '</div>';
   }
