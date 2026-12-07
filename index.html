@@ -3426,8 +3426,13 @@
   }
 
   function overdueCard(){
-    const list = state.tasks.filter(isOverdue).sort((a, b) => dueLeft(a) - dueLeft(b));
-    if (!list.length) return `<div class="card section-card od-card ok"><div class="od-h">${IC.check} Nav kavētu pieteikumu <small style="display:block">Visi ir termiņā (7 dienas)</small></div></div>`;
+    const all = state.tasks.filter(isOverdue).sort((a, b) => dueLeft(a) - dueLeft(b));
+    /* Izvedējs ziņojis problēmu (dublikāts, par daudz, nav piekļuves) — tas nav «aizmirsts», bet gaida pieteicēja lēmumu: rāda atsevišķi */
+    const list = all.filter(t => !t.problem), prob = all.filter(t => t.problem);
+    const probRow = t => { const p = String(t.problem).replace(/^\d\d\.\d\d\.\d{4}\s+\d\d:\d\d\s*·\s*/, ''), dup = state.tasks.find(y => y !== t && isDone(y) && y.address === t.address && kindOf(y) === kindOf(t) && (parseDate(y.date) && parseDate(t.date) ? new Date(parseDate(y.date).y, parseDate(y.date).m, parseDate(y.date).d) - new Date(parseDate(t.date).y, parseDate(t.date).m, parseDate(t.date).d) >= -7 * 864e5 : false));
+      return `<div class="od-row"><div class="od-a"><b>${esc(t.address)}</b><small>${esc(t.requester)} · ${KIND_NAME[kindOf(t)]} · pieteikts ${esc(String(t.date).slice(0, 10))}</small><small>Izvedējs: ${esc(p)}${dup ? ' · tāds pats izvests ' + esc(String(dup.doneAt || dup.date).slice(0, 10)) + ' — varbūt jāatceļ' : ''}</small></div><span class="tag w2">Problēma</span></div>`; };
+    const probHtml = prob.length ? `<div class="card section-card od-card" style="margin-top:12px"><div class="od-h">${IC.alertSm} Izvedējs nevar izpildīt <span class="od-n">${prob.length}</span> <small>· jāizlemj pieteicējam: atcelt vai precizēt</small></div><div class="od-list">${prob.map(probRow).join('')}</div></div>` : '';
+    if (!list.length) return (prob.length ? `<div class="card section-card od-card ok"><div class="od-h">${IC.check} Nav kavētu pieteikumu</div></div>` + probHtml : '') ||  `<div class="card section-card od-card ok"><div class="od-h">${IC.check} Nav kavētu pieteikumu <small style="display:block">Visi ir termiņā (7 dienas)</small></div></div>`;
     const by = {};
     list.forEach(t => { const k = t.requester || 'Nav norādīts'; by[k] = (by[k] || 0) + 1; });
     const people = Object.keys(by).sort((a, b) => by[b] - by[a] || a.localeCompare(b, 'lv'));
@@ -3440,7 +3445,7 @@
       <div class="od-people">${people.map(p => `<span class="od-p">${esc(p)} <b>${by[p]}</b></span>`).join('')}</div>
       <div class="od-list">${rows}</div>
       ${list.length > 15 ? `<div class="od-more">un vēl ${list.length - 15}…</div>` : ''}
-    </div>`;
+    </div>` + probHtml;
   }
   /* ---- Salīdzinājums ar iepriekšējo gadu (izv_hist: 2025 — ECO Mineral, m³ un reizes). © VAITKEVIX, SIA ---- */
   function addrKey(s){ return String(s || '').replace(/^.*\|\s*/, '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
