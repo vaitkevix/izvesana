@@ -68,6 +68,20 @@ def _dark(m):
 style = re.sub(r'@media \(prefers-color-scheme: dark\)\{(.*?\})\s*\}', _dark, style, flags=re.S)
 script = re.search(r'<script>([\s\S]*?)</script>', old).group(1)
 script = script[script.index('// ===== Pievienot'):]
+# valodas (LV paliek kā bija): teksti caur L3 (window.SHI no sh-i18n.js)
+for _a, _b in [
+    ('tellApp("Lietotne pievienota sākuma ekrānam")', 'tellApp(L3("Lietotne pievienota sākuma ekrānam", "Приложение добавлено на главный экран", "The app was added to the home screen"))'),
+    ('tellApp("Lietotne jau ir sākuma ekrānā")', 'tellApp(L3("Lietotne jau ir sākuma ekrānā", "Приложение уже на главном экране", "The app is already on the home screen"))'),
+    ("data-a=\"later\">Vēlāk</button><button class=\"btn-p\" data-a=\"add\">Pievienot</button>", "data-a=\"later\">' + L3('Vēlāk', 'Позже', 'Later') + '</button><button class=\"btn-p\" data-a=\"add\">' + L3('Pievienot', 'Добавить', 'Add') + '</button>"),
+    ("body = '<ol><li>Apakšā (vai augšā) spiediet ' + share + ' <b>Kopīgot</b></li><li>Izvēlieties ' + plus + ' <b>Pievienot sākuma ekrānam</b></li><li>Spiediet <b>Pievienot</b></li></ol><div class=\"row\"><button class=\"btn-g\" data-a=\"later\">Sapratu</button></div>';",
+     "body = L3('<ol><li>Apakšā (vai augšā) spiediet ' + share + ' <b>Kopīgot</b></li><li>Izvēlieties ' + plus + ' <b>Pievienot sākuma ekrānam</b></li><li>Spiediet <b>Pievienot</b></li></ol>', '<ol><li>Внизу (или вверху) нажмите ' + share + ' <b>Поделиться</b></li><li>Выберите ' + plus + ' <b>На экран «Домой»</b></li><li>Нажмите <b>Добавить</b></li></ol>', '<ol><li>At the bottom (or top) tap ' + share + ' <b>Share</b></li><li>Choose ' + plus + ' <b>Add to Home Screen</b></li><li>Tap <b>Add</b></li></ol>') + '<div class=\"row\"><button class=\"btn-g\" data-a=\"later\">' + L3('Sapratu', 'Понятно', 'Got it') + '</button></div>';"),
+    ("body = '<ol><li>Pārlūkā spiediet izvēlni ' + dots + '</li><li>Izvēlieties <b>Pievienot sākuma ekrānam</b> vai <b>Instalēt lietotni</b></li></ol><div class=\"row\"><button class=\"btn-g\" data-a=\"later\">Sapratu</button></div>';",
+     "body = L3('<ol><li>Pārlūkā spiediet izvēlni ' + dots + '</li><li>Izvēlieties <b>Pievienot sākuma ekrānam</b> vai <b>Instalēt lietotni</b></li></ol>', '<ol><li>В браузере нажмите меню ' + dots + '</li><li>Выберите <b>Добавить на главный экран</b> или <b>Установить приложение</b></li></ol>', '<ol><li>In the browser tap the menu ' + dots + '</li><li>Choose <b>Add to Home screen</b> or <b>Install app</b></li></ol>') + '<div class=\"row\"><button class=\"btn-g\" data-a=\"later\">' + L3('Sapratu', 'Понятно', 'Got it') + '</button></div>';"),
+    ("<div><b>Ielieciet lietotni sākuma ekrānā</b><small>Atvērsiet ar vienu pieskārienu, kā parastu lietotni</small></div><button class=\"x\" data-a=\"later\" aria-label=\"Aizvērt\">×</button>",
+     "<div><b>' + L3('Ielieciet lietotni sākuma ekrānā', 'Добавьте приложение на главный экран', 'Put the app on your home screen') + '</b><small>' + L3('Atvērsiet ar vienu pieskārienu, kā parastu lietotni', 'Откроете одним касанием, как обычное приложение', 'Open it with one tap, like a normal app') + '</small></div><button class=\"x\" data-a=\"later\" aria-label=\"' + L3('Aizvērt', 'Закрыть', 'Close') + '\">×</button>"),
+]:
+    assert script.count(_a) == 1, _a[:60]
+    script = script.replace(_a, _b)
 app = app.replace('</body>', '<style>' + style + '</style>\n<script>' + script + '</script>\n</body>', 1)
 open('index.html', 'w', encoding='utf-8').write(app)
 print('index.html', len(app))
@@ -79,8 +93,8 @@ ver = hashlib.sha1(addon.encode()).hexdigest()[:8]
 shx = '''<style>@media(max-width:420px){.t-long{display:none}}@media(min-width:421px){.t-short{display:none}}</style><style>#lockCard #carrierUser,#lockCard #siaDl{display:none}</style>
 <script>
 window.SHX = {
-  app: 'izv', title: 'Jauns pieteikums', api: 'https://vaitkevix.cloud/sh/api',
-  sub: 'Lai pieteiktu, ievadiet savu PIN kodu', hint: 'Tas pats PIN, kas Aizvietošanā.',
+  app: 'izv', title: ['Jauns pieteikums', 'Новая заявка', 'New request'], api: 'https://vaitkevix.cloud/sh/api',
+  sub: ['Lai pieteiktu, ievadiet savu PIN kodu', 'Чтобы подать заявку, введите свой PIN', 'Enter your PIN to make a request'], hint: ['Tas pats PIN, kas Aizvietošanā.', 'Тот же PIN, что в «Замещении».', 'The same PIN as in Substitution.'],
   gateIn: '#new-task',
   homeTab: function (k) { return k === 'izvedejs' ? 'carrier' : 'new-task'; },
   tourKind: function (u) { return state.tab === 'carrier' && state.unlocked ? 'izvedejs' : (u && u.kind === 'admin' ? 'admin' : 'pieteicejs'); },
@@ -92,26 +106,26 @@ window.SHX = {
   onOut: function () { if (state.pin) try { lockCarrier(); } catch (e) {} },
   tours: {
     pieteicejs: [
-      { title: 'Sveiki!', text: 'Īsa pamācība, kā pieteikt izvešanu. Aizņems pusminūti.' },
-      { sel: '#tabs', title: 'Cilnes', text: 'Jauns — pieteikt izvešanu. Saraksts — visi pieteikumi un to statuss. Izvedējs — izvedējiem. Statistika — kopsavilkums.' },
-      { sel: '#aiMsgBtn', tab: 'new-task', title: 'Pieteikt ar AI', text: 'Ielīmējiet vai nodiktējiet ziņu — forma aizpildīsies pati.' },
-      { sel: '#dz-new', tab: 'new-task', title: 'Bilde pirms', text: 'Nofotografējiet, kas jāizved. Bilde ir obligāta, datums un adrese uzliksies pati.' },
-      { sel: '#addrCombo', tab: 'new-task', title: 'Adrese', text: 'Sāciet rakstīt adresi vai izvēlieties tuvāko. Nesen lietotās ir zem lauka.' },
-      { sel: '#requester', tab: 'new-task', title: 'Pasūtītājs', text: 'Jūsu vārds ir aizpildīts automātiski.' },
-      { sel: '#kindSeg', tab: 'new-task', title: 'Ko izvest', text: 'Lapas, zari vai bio. Lapām norādiet aptuveno maisu skaitu.' },
-      { sel: 'label:has(#urgent), #urgent', tab: 'new-task', title: 'Steidzami', text: 'Ieslēdziet, ja vajag ātri — izvedējs to redzēs saraksta augšā.' },
-      { sel: '#submitBtn', tab: 'new-task', title: 'Nosūtīt', text: 'Pieteikums saglabājas uzreiz, arī ar vāju internetu.' },
-      { sel: '#searchInput', tab: 'task-list', title: 'Saraksts', text: 'Meklējiet pēc adreses, pasūtītāja vai ID un sekojiet statusam.' },
-      { sel: '.help-btn', tab: 'new-task', title: 'Izvēlne', text: 'Šeit ir pamācība, pievienošana sākuma ekrānam un iziešana.' },
-      { title: 'Viss gatavs!', text: 'Veiksmīgu darbu!' }
+      { title: ['Sveiki!', 'Здравствуйте!', 'Hello!'], text: ['Īsa pamācība, kā pieteikt izvešanu. Aizņems pusminūti.', 'Короткая инструкция, как заказать вывоз. Займёт полминуты.', 'A short guide on how to request a collection. Takes half a minute.'] },
+      { sel: '#tabs', title: ['Cilnes', 'Вкладки', 'Tabs'], text: ['Jauns — pieteikt izvešanu. Saraksts — visi pieteikumi un to statuss. Izvedējs — izvedējiem. Statistika — kopsavilkums.', 'Новая — заказать вывоз. Заявки — все заявки и их статус. Вывозчик — для вывозчиков. Статистика — сводка.', 'New — request a collection. Requests — all requests and their status. Carrier — for carriers. Statistics — summary.'] },
+      { sel: '#aiMsgBtn', tab: 'new-task', title: ['Pieteikt ar AI', 'Заявка с AI', 'Request with AI'], text: ['Ielīmējiet vai nodiktējiet ziņu — forma aizpildīsies pati.', 'Вставьте или надиктуйте сообщение — форма заполнится сама.', 'Paste or dictate a message — the form fills itself.'] },
+      { sel: '#dz-new', tab: 'new-task', title: ['Bilde pirms', 'Фото до', 'Photo before'], text: ['Nofotografējiet, kas jāizved. Bilde ir obligāta, datums un adrese uzliksies pati.', 'Сфотографируйте, что нужно вывезти. Фото обязательно, дата и адрес поставятся сами.', 'Photograph what needs collecting. The photo is required; date and address are added automatically.'] },
+      { sel: '#addrCombo', tab: 'new-task', title: ['Adrese', 'Адрес', 'Address'], text: ['Sāciet rakstīt adresi vai izvēlieties tuvāko. Nesen lietotās ir zem lauka.', 'Начните вводить адрес или выберите ближайший. Недавние — под полем.', 'Start typing the address or pick the nearest. Recent ones are under the field.'] },
+      { sel: '#requester', tab: 'new-task', title: ['Pasūtītājs', 'Заказчик', 'Requester'], text: ['Jūsu vārds ir aizpildīts automātiski.', 'Ваше имя заполнено автоматически.', 'Your name is filled in automatically.'] },
+      { sel: '#kindSeg', tab: 'new-task', title: ['Ko izvest', 'Что вывезти', 'What to collect'], text: ['Lapas, zari vai bio. Lapām norādiet aptuveno maisu skaitu.', 'Листья, ветки или био. Для листьев укажите примерное число мешков.', 'Leaves, branches or bio. For leaves give the approximate number of bags.'] },
+      { sel: 'label:has(#urgent), #urgent', tab: 'new-task', title: ['Steidzami', 'Срочно', 'Urgent'], text: ['Ieslēdziet, ja vajag ātri — izvedējs to redzēs saraksta augšā.', 'Включите, если нужно быстро — вывозчик увидит заявку вверху списка.', 'Turn on if it is urgent — the carrier will see it at the top of the list.'] },
+      { sel: '#submitBtn', tab: 'new-task', title: ['Nosūtīt', 'Отправить', 'Send'], text: ['Pieteikums saglabājas uzreiz, arī ar vāju internetu.', 'Заявка сохраняется сразу, даже при слабом интернете.', 'The request is saved at once, even with weak internet.'] },
+      { sel: '#searchInput', tab: 'task-list', title: ['Saraksts', 'Список', 'List'], text: ['Meklējiet pēc adreses, pasūtītāja vai ID un sekojiet statusam.', 'Ищите по адресу, заказчику или ID и следите за статусом.', 'Search by address, requester or ID and follow the status.'] },
+      { sel: '.help-btn', tab: 'new-task', title: ['Izvēlne', 'Меню', 'Menu'], text: ['Šeit ir pamācība, pievienošana sākuma ekrānam un iziešana.', 'Здесь инструкция, добавление на главный экран и выход.', 'Here is the guide, adding to the home screen and signing out.'] },
+      { title: ['Viss gatavs!', 'Всё готово!', 'All set!'], text: ['Veiksmīgu darbu!', 'Удачной работы!', 'Have a good day at work!'] }
     ],
     izvedejs: [
-      { title: 'Sveiki!', text: 'Īsa pamācība izvedējam. Aizņems pusminūti.' },
-      { sel: '#carrierContainer', tab: 'carrier', title: 'Jūsu darbi', text: 'Šeit ir visi neizpildītie pieteikumi. Steidzamie — augšā.' },
-      { sel: '#carrierContainer .card, #carrierContainer', tab: 'carrier', title: 'Atzīmēt izpildītu', text: 'Atveriet pieteikumu, pievienojiet bildi pēc un norādiet apjomu, tad spiediet Izpildīts.' },
-      { sel: '#carrierWho', tab: 'carrier', title: 'Jūsu uzņēmums', text: 'Šeit redzams, ar kuru SIA esat pieslēdzies. Iziet — tepat.' },
-      { sel: '.help-btn', tab: 'carrier', title: 'Izvēlne', text: 'Pamācība, pievienošana sākuma ekrānam un iziešana.' },
-      { title: 'Viss gatavs!', text: 'Veiksmīgu darbu!' }
+      { title: ['Sveiki!', 'Здравствуйте!', 'Hello!'], text: ['Īsa pamācība izvedējam. Aizņems pusminūti.', 'Короткая инструкция для вывозчика. Займёт полминуты.', 'A short guide for carriers. Takes half a minute.'] },
+      { sel: '#carrierContainer', tab: 'carrier', title: ['Jūsu darbi', 'Ваши работы', 'Your jobs'], text: ['Šeit ir visi neizpildītie pieteikumi. Steidzamie — augšā.', 'Здесь все невыполненные заявки. Срочные — вверху.', 'Here are all open requests. Urgent ones are at the top.'] },
+      { sel: '#carrierContainer .card, #carrierContainer', tab: 'carrier', title: ['Atzīmēt izpildītu', 'Отметить выполненным', 'Mark as done'], text: ['Atveriet pieteikumu, pievienojiet bildi pēc un norādiet apjomu, tad spiediet Izpildīts.', 'Откройте заявку, добавьте фото после и укажите объём, затем подтвердите выполнение.', 'Open a request, add a photo after and the amount, then confirm completion.'] },
+      { sel: '#carrierWho', tab: 'carrier', title: ['Jūsu uzņēmums', 'Ваша компания', 'Your company'], text: ['Šeit redzams, ar kuru SIA esat pieslēdzies. Iziet — tepat.', 'Здесь видно, под какой SIA вы вошли. Выход — здесь же.', 'Shows which SIA you are signed in as. Sign out is right here.'] },
+      { sel: '.help-btn', tab: 'carrier', title: ['Izvēlne', 'Меню', 'Menu'], text: ['Pamācība, pievienošana sākuma ekrānam un iziešana.', 'Инструкция, добавление на главный экран и выход.', 'Guide, adding to the home screen and signing out.'] },
+      { title: ['Viss gatavs!', 'Всё готово!', 'All set!'], text: ['Veiksmīgu darbu!', 'Удачной работы!', 'Have a good day at work!'] }
     ]
   }
 };
@@ -128,17 +142,17 @@ function shxReq(u) {
 window.checkCarrierPin = function () {
   var inp = document.getElementById('carrierPinInput'), btn = document.getElementById('pinBtn');
   var pw = inp.value.trim(); if (!pw) return inp.focus();
-  setBusy(btn, true, 'Pārbauda…');
+  setBusy(btn, true, L3('Pārbauda…', 'Проверка…', 'Checking…'));
   SHXR.who(pw).then(function (u) {
-    if (u.kind !== 'izvedejs' || !u.carrierPin) throw new Error('Ievadiet sava uzņēmuma (SIA) paroli');
+    if (u.kind !== 'izvedejs' || !u.carrierPin) throw new Error(L3('Ievadiet sava uzņēmuma (SIA) paroli', 'Введите пароль своей компании (SIA)', 'Enter your company (SIA) password'));
     state.unlocked = true; state.pin = u.carrierPin; state.access = null;
     var rem = document.getElementById('pinRemember');
     try { (rem && rem.checked ? localStorage : sessionStorage).setItem('carrierPin', u.carrierPin); localStorage.setItem('carrierUser', u.name); } catch (e) {}
     renderCarrierList(); SHXR.maybeTourKind('izvedejs');
   }).catch(function (err) {
-    setBusy(btn, false, 'Pieslēgties');
+    setBusy(btn, false, L3('Pieslēgties', 'Войти', 'Sign in'));
     var card = document.getElementById('lockCard'); if (card) { card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); }
-    inp.value = ''; toast(/fetch|network/i.test(err.message) ? 'Nav interneta' : (err.message === 'Nepareizs PIN' ? 'Nepareiza parole' : err.message), 'err');
+    inp.value = ''; toast(/fetch|network/i.test(err.message) ? L3('Nav interneta', 'Нет интернета', 'No internet') : (err.message === 'Nepareizs PIN' || err.message === 'Nepareiza parole' ? L3('Nepareiza parole', 'Неверный пароль', 'Wrong password') : err.message), 'err');
   });
 };
 (function () {
