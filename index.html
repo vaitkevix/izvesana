@@ -1639,17 +1639,14 @@
       <select class="select" id="statMonth" onchange="state.statMonth=this.value;renderStatsView()"></select>
     </div>
     <div id="statsTop"><div class="skel"></div></div>
-    <div class="card section-card" id="addrCard">
-      <h4>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
-        Pa adresēm <span id="addrPeriod" style="font-weight:600;color:var(--ink-3);font-size:13px"></span>
-      </h4>
-      <p class="hint">Sakārtots pēc izvestajiem m³. Vairāk izvests — augstāk.</p>
+    <div id="addrCard">
+      <p class="u-cap v2-cap">Pa adresēm <span id="addrPeriod"></span></p>
       <div class="search addr-search">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <input class="input" id="addrSearch" placeholder="Meklēt adresi…" oninput="onAddrSearch(this.value)">
       </div>
-      <div class="addr-list" id="statAddrList"></div>
+      <div class="card v2-card" id="statAddrList"></div>
+      <p class="hint v2-hint">Sakārtots pēc izvestajiem m³. Vairāk izvests — augstāk.</p>
     </div>
     <div class="export-row" id="exportRow">
       <button type="button" class="export-btn" id="exportBtn" onclick="exportExcel()">
@@ -3621,28 +3618,27 @@
   /* Kavēto rinda → atver pieteikumu cilnē «Pieteikumi» */
   const odGo = t => `role="button" tabindex="0" data-id="${esc(t.id)}" onclick="openTaskId(this.dataset.id)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTaskId(this.dataset.id)}"`;
   function openTaskId(id){ window.__deepId = String(id); openDeep(); }
+  /* Statistikas sadaļa: virsraksts + viena balta kartīte (Portāls v2) */
+  const SEC = (title, inner, extra) => `<p class="u-cap v2-cap">${title}</p><div class="card v2-card ${extra || ''}">${inner}</div>`;
+  const KV = (k, v, sub) => `<div class="u-kv"><span>${k}${sub ? `<small>${sub}</small>` : ''}</span><b>${v}</b></div>`;
   function overdueCard(){
     const all = state.tasks.filter(isOverdue).sort((a, b) => dueLeft(a) - dueLeft(b));
     /* Izvedējs ziņojis problēmu (dublikāts, par daudz, nav piekļuves) — tas nav «aizmirsts», bet gaida pieteicēja lēmumu: rāda atsevišķi */
     const list = all.filter(t => !t.problem), prob = all.filter(t => t.problem);
+    const sub = t => `${esc(t.requester)} · ${KIND_NAME[kindOf(t)]} · ${L3('pieteikts', 'заявлено', 'requested')} ${esc(String(t.date).slice(0, 10))}`;
     const probRow = t => { const p = String(t.problem).replace(/^\d\d\.\d\d\.\d{4}\s+\d\d:\d\d\s*·\s*/, ''), dup = state.tasks.find(y => y !== t && isDone(y) && y.address === t.address && kindOf(y) === kindOf(t) && (parseDate(y.date) && parseDate(t.date) ? new Date(parseDate(y.date).y, parseDate(y.date).m, parseDate(y.date).d) - new Date(parseDate(t.date).y, parseDate(t.date).m, parseDate(t.date).d) >= -7 * 864e5 : false));
-      return `<div class="od-row" ${odGo(t)}><div class="od-a"><b>${esc(t.address)}</b><small>${esc(t.requester)} · ${KIND_NAME[kindOf(t)]} · ${L3('pieteikts', 'заявлено', 'requested')} ${esc(String(t.date).slice(0, 10))}</small><small>${L3('Izvedējs:', 'Вывозчик:', 'Carrier:')} ${esc(p)}${dup ? ' · ' + L3('tāds pats izvests', 'такой же вывезен', 'same one collected') + ' ' + esc(String(dup.doneAt || dup.date).slice(0, 10)) + ' — ' + L3('varbūt jāatceļ', 'возможно, отменить', 'maybe cancel') : ''}</small></div><span class="tag w2">${L3('Problēma', 'Проблема', 'Problem')}</span></div>`; };
-    const probHtml = prob.length ? `<div class="card section-card od-card" style="margin-top:12px"><div class="od-h">${IC.alertSm} ${L3('Izvedējs nevar izpildīt', 'Вывозчик не может выполнить', 'Carrier can’t complete')} <span class="od-n">${prob.length}</span> <small>· ${L3('jāizlemj pieteicējam: atcelt vai precizēt', 'решает заявитель: отменить или уточнить', 'the requester decides: cancel or clarify')}</small></div><div class="od-list">${prob.map(probRow).join('')}</div></div>` : '';
-    if (!list.length) return (prob.length ? `<div class="card section-card od-card ok"><div class="od-h">${IC.check} ${L3('Nav kavētu pieteikumu', 'Просроченных заявок нет', 'No overdue requests')}</div></div>` + probHtml : '') ||  `<div class="card section-card od-card ok"><div class="od-h">${IC.check} ${L3('Nav kavētu pieteikumu', 'Просроченных заявок нет', 'No overdue requests')} <small style="display:block">${L3('Visi ir termiņā (7 dienas)', 'Все в срок (7 дней)', 'All within the deadline (7 days)')}</small></div></div>`;
+      return `<div class="u-row" ${odGo(t)}><span class="u-t"><b>${esc(t.address)}</b><small>${sub(t)}</small><small>${L3('Izvedējs:', 'Вывозчик:', 'Carrier:')} ${esc(p)}${dup ? ' · ' + L3('tāds pats izvests', 'такой же вывезен', 'same one collected') + ' ' + esc(String(dup.doneAt || dup.date).slice(0, 10)) + ' — ' + L3('varbūt jāatceļ', 'возможно, отменить', 'maybe cancel') : ''}</small></span><span class="u-badge bad">${L3('Problēma', 'Проблема', 'Problem')}</span></div>`; };
+    const probHtml = prob.length ? SEC(L3('Izvedējs nevar izpildīt', 'Вывозчик не может выполнить', 'Carrier can’t complete') + ' · ' + prob.length, `<p class="v2-note">${L3('Jāizlemj pieteicējam: atcelt vai precizēt', 'Решает заявитель: отменить или уточнить', 'The requester decides: cancel or clarify')}</p>` + prob.map(probRow).join('')) : '';
+    if (!list.length) return SEC(L3('Kavētie pieteikumi', 'Просроченные заявки', 'Overdue requests'), `<div class="v2-ok">${IC.check}<span>${L3('Nav kavētu pieteikumu', 'Просроченных заявок нет', 'No overdue requests')}${prob.length ? '' : ' · ' + L3('visi ir termiņā (7 dienas)', 'все в срок (7 дней)', 'all within the deadline (7 days)')}</span></div>`) + probHtml;
     const by = {};
     list.forEach(t => { const k = t.requester || L3('Nav norādīts', 'Не указан', 'Not specified'); by[k] = (by[k] || 0) + 1; });
     const people = Object.keys(by).sort((a, b) => by[b] - by[a] || a.localeCompare(b, 'lv'));
-    const rows = list.slice(0, 15).map(t => `<div class="od-row" ${odGo(t)}>
-        <div class="od-a"><b>${esc(t.address)}</b><small>${esc(t.requester)} · ${KIND_NAME[kindOf(t)]} · ${L3('pieteikts', 'заявлено', 'requested')} ${esc(String(t.date).slice(0, 10))}</small></div>
-        <span class="tag w3">${IC.alertSm} ${-dueLeft(t)} ${dWord(-dueLeft(t))}</span>
-      </div>`).join('');
-    return `<div class="card section-card od-card">
-      <div class="od-h">${IC.alertSm} ${L3('Kavētie pieteikumi', 'Просроченные заявки', 'Overdue requests')} <span class="od-n">${list.length}</span> <small>· ${L3('nav izvesti 7 dienu laikā', 'не вывезены за 7 дней', 'not collected within 7 days')}</small></div>
-      <div class="od-people">${people.map(p => `<span class="od-p">${esc(p)} <b>${by[p]}</b></span>`).join('')}</div>
-      <div class="od-list">${rows}</div>
-      ${list.length > 15 ? `<div class="od-more">${L3('un vēl', 'и ещё', 'and')} ${list.length - 15}${L3('…', '…', ' more…')}</div>` : ''}
-    </div>` + probHtml;
+    const rows = list.slice(0, 15).map(t => `<div class="u-row" ${odGo(t)}><span class="u-t"><b>${esc(t.address)}</b><small>${sub(t)}</small></span><span class="u-badge warn">${L3(-dueLeft(t) + ' d. kavēts', 'просроч. ' + (-dueLeft(t)) + ' дн.', -dueLeft(t) + ' d overdue')}</span></div>`).join('');
+    return SEC(L3('Kavētie pieteikumi', 'Просроченные заявки', 'Overdue requests') + ' · ' + list.length,
+      `<p class="v2-note">${L3('Nav izvesti 7 dienu laikā', 'Не вывезены за 7 дней', 'Not collected within 7 days')} · ${people.map(p => esc(p) + ' ' + by[p]).join(', ')}</p>` + rows
+      + (list.length > 15 ? `<p class="v2-note">${L3('un vēl', 'и ещё', 'and')} ${list.length - 15}${L3('…', '…', ' more…')}</p>` : '')) + probHtml;
   }
+
   /* ---- Salīdzinājums ar iepriekšējo gadu (izv_hist: 2025 — ECO Mineral, m³ un reizes). © VAITKEVIX ---- */
   function addrKey(s){ return String(s || '').replace(/^.*\|\s*/, '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
     .replace(/\b(iela|gatve|bulvaris|prospekts|dambis)\b/g, '').replace(/[^a-z0-9]/g, ''); }
@@ -3708,27 +3704,24 @@
       if (!inW(h[1] - 1, h[2])) return;
       add(prev, k, h); add(ak.K, k, h); ak.n += h[5]; ak.m3 += h[6];
       if (inTot(k)){ tp.n += h[5]; tp.m3 += h[6]; } });
-    return { w, cur, prev, full, tc, tp, tf, byA, PY: Y - 1, fyName: M === 'all' ? 'viss gads' : MONTHS[+M] + ' (viss)' };
+    return { w, cur, prev, full, tc, tp, tf, byA, PY: Y - 1, fyName: M === 'all' ? L3('viss gads', 'весь год', 'whole year') : MONTHS[+M] + ' ' + L3('(viss)', '(весь)', '(whole)') };
   }
   function cmpCard(C, Y){
     if (!C) return '';
     const live = Y === new Date().getFullYear();
     const ks = Object.keys(CMP_K).filter(k => (C.cur[k] && C.cur[k].n) || (C.full[k] && C.full[k].n));
-    const z = { n:0, m3:0 }, cell = (o) => o.n ? `<b>${fmt(o.m3, 1)} m³</b><small>${o.n}×</small>` : '<small>—</small>';
-    return `<div class="card section-card cmp-card">
-      <h4>${IC.cube} Salīdzinājums ar ${C.PY} ${live ? '<span class="live">● tiešraide</span>' : ''}</h4>
-      <p class="hint">Tas pats periods abos gados: <b>${wLabel(C.w)}</b>. Izpildītās izvešanas.</p>
-      <div class="cmp-tot">
-        <div><span class="k">m³ ${Y}</span><b>${fmt(C.tc.m3, 1)}</b><small>${C.PY} tajā pašā periodā: <b class="py">${fmt(C.tp.m3, 1)}</b></small></div>
-        <div><span class="k">Reizes ${Y}</span><b>${C.tc.n}</b><small>${C.PY} tajā pašā periodā: <b class="py">${C.tp.n}</b></small></div>
-      </div>
-      ${ks.length ? `<table class="tbl cmp-tbl"><thead><tr><th>Veids</th><th>${Y}</th><th>${C.PY}<small>${wLabel(C.w)}</small></th><th>${C.PY}<small>${C.fyName}</small></th></tr></thead><tbody>
-        ${ks.map(k => `<tr><td><i class="kd" style="--c:${cmpDot(k)}"></i>${CMP_K[k]}</td><td>${cell(C.cur[k] || z)}</td><td>${cell(C.prev[k] || z)}</td><td>${cell(C.full[k] || z)}</td></tr>`).join('')}
-      </tbody></table>` : ''}
-      <p class="hint" style="margin:8px 0 0">Augšā salīdzinātas lapas, zari un bio; lielgabarīts ${C.PY}. gadā ir tikai tabulā, jo Izvešanā tādu pieteikumu nav.
-        ${C.PY}. gada dati — ECO Mineral Excel: Lapas ietver arī jauktos rēķinus un viltus izsaukumus, Lielgabarīts — arī būvgružus. Apvienotajiem objektiem mājas saskaitītas kopā.</p>
-    </div>`;
+    const z = { n:0, m3:0 }, cell = (o) => o.n ? `${fmt(o.m3, 1)}<small>${o.n}×</small>` : '—';
+    const same = L3('tajā pašā periodā', 'за тот же период', 'same period');
+    return SEC(L3('Salīdzinājums ar ', 'Сравнение с ', 'Compared with ') + C.PY + (live ? ' · ' + L3('tiešraide', 'сейчас', 'live') : ''),
+      `<p class="v2-note">${L3('Tas pats periods abos gados', 'Тот же период в обоих годах', 'The same period in both years')}: <b>${wLabel(C.w)}</b>. ${L3('Izpildītās izvešanas.', 'Выполненные вывозы.', 'Completed collections.')}</p>
+      ${KV('m³ ' + Y, fmt(C.tc.m3, 1), C.PY + ' ' + same + ': ' + fmt(C.tp.m3, 1))}
+      ${KV(L3('Reizes ', 'Раз ', 'Times ') + Y, C.tc.n, C.PY + ' ' + same + ': ' + C.tp.n)}
+      ${ks.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>${L3('Veids', 'Вид', 'Type')}</th><th>${Y}</th><th>${C.PY}<small>${wLabel(C.w)}</small></th><th>${C.PY}<small>${C.fyName}</small></th></tr></thead><tbody>
+        ${ks.map(k => `<tr><td><i class="kd" style="--c:${cmpDot(k)}"></i>${TT(CMP_K[k])}</td><td class="m3">${cell(C.cur[k] || z)}</td><td class="m3">${cell(C.prev[k] || z)}</td><td class="m3">${cell(C.full[k] || z)}</td></tr>`).join('')}
+      </tbody></table></div>` : ''}
+      <p class="v2-note">${L3(`${C.PY}. gada dati — ECO Mineral Excel: Lapas ietver arī jauktos rēķinus un viltus izsaukumus, Lielgabarīts — arī būvgružus. Apvienotajiem objektiem mājas saskaitītas kopā.`, `Данные ${C.PY} года — Excel ECO Mineral: «Листья» включают смешанные счета и ложные вызовы, «Крупногабарит» — и строительный мусор. Дома объединённых объектов суммированы.`, `${C.PY} data — ECO Mineral Excel: Leaves also include mixed invoices and false calls, Bulky also includes construction waste. Houses of combined properties are added together.`)}</p>`);
   }
+
 
   function renderStatsView(){
     if (!state.loaded) return;
@@ -3790,18 +3783,13 @@
     const kindGroup = (title, KAgg) => {
       const kTotM3 = KINDS.reduce((s, k) => s + KAgg[k].m3, 0);
       const kTotN = KINDS.reduce((s, k) => s + KAgg[k].n, 0);
-      return `<div class="kgroup"><span>${title}</span><span>${fmt(kTotM3, 1)} m³ · ${kTotN} ${L3('pieteik.', 'заяв.', 'req.')}</span></div>
-      <div class="kinds ${hasBulky ? '' : 'k3'}">` + KS.map(k => {
-        const o = KAgg[k], K = KIND_META[k], share = kTotM3 ? o.m3 / kTotM3 * 100 : 0;
-        return `<button class="kstat ${SK === k ? 'on' : ''}" style="--c:${K.c};--cs:${K.cs};--cd:${K.cd}" onclick="setStatKind('${k}')">
-          <div class="kh"><span class="dot">${K.icon}</span>${K.name}</div>
-          <div class="km">${fmt(o.m3, 1)} <small>m³</small></div>
-          <div class="kl">${o.n} ${L3('pieteik.', 'заяв.', 'req.')} · ${o.done} ${L3('izpild.', 'вып.', 'done')}</div>
-          <div class="share"><span style="width:${share.toFixed(1)}%"></span></div>
-        </button>`;
-      }).join('') + '</div>';
+      return `<div class="u-kv v2-kg"><span>${title}</span><b>${fmt(kTotM3, 1)} m³ <small>· ${kTotN} ${L3('pieteik.', 'заяв.', 'req.')}</small></b></div>` + KS.map(k => {
+        const o = KAgg[k], K = KIND_META[k];
+        return `<button type="button" class="u-row v2-krow ${SK === k ? 'on' : ''}" onclick="setStatKind('${k}')"><i class="v2-dot" style="--c:${K.c}"></i><span class="u-t"><b>${K.name}</b><small>${o.n} ${L3('pieteik.', 'заяв.', 'req.')} · ${o.done} ${L3('izpild.', 'вып.', 'done')}</small></span><b class="v2-num">${fmt(o.m3, 1)} m³</b></button>`;
+      }).join('');
     };
-    const kindCards = kindGroup(L3('SH objekti', 'Объекты SH', 'SH properties'), KG.other) + kindGroup(L3('VNĪ objekti', 'Объекты VNĪ', 'VNĪ properties'), KG.vni);
+    const kindCards = kindGroup(L3('SH objekti', 'Объекты SH', 'SH properties'), KG.other) + kindGroup(L3('VNĪ objekti', 'Объекты VNĪ', 'VNĪ properties'), KG.vni)
+      + (SK !== 'all' ? `<button type="button" class="tv-add" onclick="setStatKind('all')">${L3('Rādīt visus', 'Показать все', 'Show all')}</button>` : '');
 
 
     const maxM3 = Math.max(...mon.map(o => o.m3), 0.0001);
@@ -3848,24 +3836,12 @@
         <div class="u-kpi"><small>${L3('Izvešanas ātrums', 'Скорость вывоза', 'Collection speed')}</small><b>${spd == null ? '—' : fmt(spd, 1) + ' ' + L3('d.', 'дн.', 'd')}</b></div>
         <div class="u-kpi"><small>${L3('Kavēti', 'Просрочено', 'Overdue')}</small><b class="${nLate ? 'warn' : ''}">${nLate}</b></div>
       </div>` + chartCard + overdueCard() + aiStatsCard(periodName) + `
-      <div class="stats">
-        <div class="card stat tilt" data-tilt="10"><span class="glare"></span><div class="badge b-m3">${IC.cube20}</div><div class="k">${L3('Izvesti m³', 'Вывезено м³', 'Collected m³')}</div><div class="v">${fmt(P.m3, 1)}</div></div>
-        <div class="card stat tilt" data-tilt="10"><span class="glare"></span><div class="badge b-done">${IC.check}</div><div class="k">${L3('Izpildīti', 'Выполнено', 'Done')}</div><div class="v">${P.done}<span style="font-size:15px;color:var(--ink-3)"> / ${P.n}</span></div></div>
-        ${showBags
-          ? `<div class="card stat tilt" data-tilt="10"><span class="glare"></span><div class="badge b-pend">${IC.bag.replace(/16/g,'20')}</div><div class="k">${L3('Maisi (apt.)', 'Мешки (прим.)', 'Bags (approx.)')}</div><div class="v">${fmt(P.bags)}</div></div>`
-          : `<div class="card stat tilt" data-tilt="10"><span class="glare"></span><div class="badge b-pend">${IC.list}</div><div class="k">${L3('Pieteikumi', 'Заявки', 'Requests')}</div><div class="v">${P.n}</div></div>`}
-        <div class="card stat tilt" data-tilt="10"><span class="glare"></span><div class="badge b-all">${IC.truck.replace(/16/g,'20')}</div><div class="k">${L3('Vid. m³ / izved.', 'Сред. м³ / вывоз', 'Avg m³ / trip')}</div><div class="v">${fmt(avg, 1)}</div></div>
-      </div>
       ${cmpCard(CMP, Y)}
       ${speedCard(inPeriod)}
       ${forecastCard(rows)}
-      <div class="card section-card">
-        <h4>${IC.cube} ${L3('Pa veidiem', 'По видам', 'By type')} · ${periodName}</h4>
-        <p class="hint">${L3('Pieskarieties veidam, lai rādītu tikai to.', 'Нажмите на вид, чтобы показать только его.', 'Tap a type to show only it.')} ${SK !== 'all' ? `<a href="#" onclick="setStatKind('all');return false" style="color:var(--brand);font-weight:800">${L3('Rādīt visus', 'Показать все', 'Show all')}</a>` : ''}</p>
-        ${kindCards}
-      </div>
-      <div class="card section-card">
-        <h4>${IC.list.replace(/20/g,'18')} ${L3('Mēnešu kopsavilkums', 'Итоги по месяцам', 'Monthly summary')} · ${Y}${kindName}</h4>
+      ${SEC(L3('Pa veidiem', 'По видам', 'By type') + ' · ' + periodName, kindCards)}
+      <p class="u-cap v2-cap">${L3('Pa mēnešiem', 'По месяцам', 'By month')} · ${Y}${kindName}</p>
+      <div class="card v2-card">
         <div class="tbl-wrap"><table class="tbl">
           <thead><tr><th>${L3('Mēnesis', 'Месяц', 'Month')}</th><th>${L3('Pieteik.', 'Заяв.', 'Req.')}</th><th>${L3('Izpild.', 'Вып.', 'Done')}</th>${showBags ? '<th>' + L3('Maisi', 'Мешки', 'Bags') + '</th>' : ''}${SK === 'all' ? '<th>' + TT('Zari') + '</th><th>' + TT('Bio') + '</th>' + (hasBulky ? '<th>' + L3('Lielg.', 'Крупн.', 'Bulky') + '</th>' : '') : ''}<th>m³</th></tr></thead>
           <tbody>${tRows}</tbody>
@@ -4223,29 +4199,16 @@
     const all = state.addrRows;
     const list = q ? all.filter(a => a.name.toLowerCase().includes(q)) : all;
     if (!list.length){
-      box.innerHTML = `<div class="empty" style="padding:24px">${all.length ? L3('Nav atbilstošu adrešu.', 'Подходящих адресов нет.', 'No matching addresses.') : L3('Šajā periodā nav pieteikumu.', 'За этот период заявок нет.', 'No requests in this period.')}</div>`;
+      box.innerHTML = `<p class="v2-note" style="padding:12px 0">${all.length ? L3('Nav atbilstošu adrešu.', 'Подходящих адресов нет.', 'No matching addresses.') : L3('Šajā periodā nav pieteikumu.', 'За этот период заявок нет.', 'No requests in this period.')}</p>`;
       return;
     }
-    const max = Math.max(...all.map(a => a.m3), 0.0001);
     box.innerHTML = list.map(a => `
-      <div class="addr-row">
-        <div class="top">
-          <span class="rank">${all.indexOf(a) + 1}</span>
-          <span class="name" title="${esc(a.name)}">${esc(a.name)}</span>
-          <span class="big">${fmt(a.m3, 1)} m³</span>
-        </div>
-        <div class="abar"><span style="width:${(a.m3 / max * 100).toFixed(1)}%"></span></div>
-        <div class="chips">
-          <span>${L3('Pieteikumi', 'Заявки', 'Requests')}: <b>${a.n}</b></span>
-          <span>${L3('Izpildīti', 'Выполнено', 'Done')}: <b>${a.done}</b></span>
-          <span>${L3('Maisi', 'Мешки', 'Bags')}: <b>${fmt(a.bags)}</b></span>
-          <span>${L3('Pēdējais', 'Последний', 'Last')}: <b>${esc(a.last)}</b></span>
-        </div>
-        <div class="chips kinds">${a.prev && a.prev.fy.n && state.addrPY ? `<span class="yr">${state.addrPY.cy}</span>` : ''}${KINDS.filter(k => a.K && a.K[k]).map(k => { const x = a.K[k];
-          return `<span><i style="--c:${kindDot(k)}"></i>${KIND_NAME[k]}: ${x.done ? `<b>${x.done}×</b>${x.n > x.done ? ' <small>(+' + (x.n - x.done) + ' ' + L3('gaida', 'ждут', 'waiting') + ')</small>' : ''} · <b>${fmt(x.m3, 1)} m³</b>` : `<small>${x.n} ${L3('gaida', 'ждут', 'waiting')}</small>`}</span>`; }).join('')}</div>
-        ${a.prev && a.prev.fy.n && state.addrPY ? `<div class="chips kinds prev"><span class="yr">${state.addrPY.y}</span>${a.prev.n ? Object.keys(CMP_K).filter(k => a.prev.K[k]).map(k => { const x = a.prev.K[k];
-          return `<span><i style="--c:${cmpDot(k)}"></i>${CMP_K[k]}: <b>${x.n}×</b> · <b>${fmt(x.m3, 1)} m³</b></span>`; }).join('') : '<span>šajā periodā nebija</span>'}</div>
-        <div class="chips prev fy"><span>${state.addrPY.y}, ${state.addrPY.fy}: <b>${fmt(a.prev.fy.m3, 1)} m³</b> · <b>${a.prev.fy.n}×</b></span></div>` : ''}
+      <div class="u-row v2-arow">
+        <span class="u-t"><b title="${esc(a.name)}">${esc(a.name)}</b>
+          <small>${a.n} ${L3('piet.', 'заяв.', 'req.')} · ${a.done} ${L3('izpild.', 'вып.', 'done')}${a.bags ? ' · ' + fmt(a.bags) + ' ' + L3('maisi', 'мешк.', 'bags') : ''} · ${L3('pēdējais', 'последний', 'last')} ${esc(a.last)}</small>
+          <small>${KINDS.filter(k => a.K && a.K[k]).map(k => { const x = a.K[k]; return `${KIND_NAME[k]} ${x.done ? x.done + '× · ' + fmt(x.m3, 1) + ' m³' + (x.n > x.done ? ' (+' + (x.n - x.done) + ' ' + L3('gaida', 'ждут', 'waiting') + ')' : '') : x.n + ' ' + L3('gaida', 'ждут', 'waiting')}`; }).join(' · ')}</small>
+          ${a.prev && a.prev.fy.n && state.addrPY ? `<small>${state.addrPY.y}: ${a.prev.n ? Object.keys(CMP_K).filter(k => a.prev.K[k]).map(k => { const x = a.prev.K[k]; return TT(CMP_K[k]) + ' ' + x.n + '× · ' + fmt(x.m3, 1) + ' m³'; }).join(' · ') : L3('šajā periodā nebija', 'в этот период не было', 'none in this period')} · ${state.addrPY.fy}: ${fmt(a.prev.fy.m3, 1)} m³ · ${a.prev.fy.n}×</small>` : ''}
+        </span><b class="v2-num">${fmt(a.m3, 1)} m³</b>
       </div>`).join('');
   }
 
@@ -4642,10 +4605,11 @@
       basis = L3(`vidēji pēdējos ${have.length} mēnešos`, `в среднем за последние ${have.length} мес.`, `as the average of the last ${have.length} months`);
     }
     const name = MONTHS[nm][0].toUpperCase() + MONTHS[nm].slice(1);
-    return `<div class="card section-card fc-card"><h4>${IC.clockSm.replace('width="12" height="12"', 'width="18" height="18"')} ${L3('Prognoze', 'Прогноз', 'Forecast')} · ${name} ${ny}</h4>
-      <div class="fc-nums"><div><b>~${fmt(Math.round(est.n))}</b><small>${L3('pieteikumi', 'заявки', 'requests')}</small></div><div><b>~${fmt(est.m3, 0)}</b><small>m³</small></div></div>
-      <p class="hint" style="margin:6px 0 0">${L3('Aprēķināts', 'Рассчитано', 'Calculated')} ${basis}. ${L3('Tas ir aptuvens novērtējums plānošanai.', 'Это примерная оценка для планирования.', 'This is a rough estimate for planning.')}</p></div>`;
+    return SEC(L3('Prognoze', 'Прогноз', 'Forecast') + ' · ' + name + ' ' + ny,
+      KV(L3('Pieteikumi', 'Заявки', 'Requests'), '~' + fmt(Math.round(est.n))) + KV('m³', '~' + fmt(est.m3, 0))
+      + `<p class="v2-note">${L3('Aprēķināts', 'Рассчитано', 'Calculated')} ${basis}. ${L3('Tas ir aptuvens novērtējums plānošanai.', 'Это примерная оценка для планирования.', 'This is a rough estimate for planning.')}</p>`);
   }
+
 
 
   const AI_PHOTOS = false;
@@ -4728,15 +4692,14 @@
   function aiStatsCard(periodName){
     if (!state.ai) return '';
     const a = state.aiA, sk = state.statYear + '-' + state.statMonth, sum = state.aiSum[sk];
-    return `<div class="card section-card ai-card">
-      <h4>${L3('Jautāt AI', 'Спросить AI', 'Ask AI')}</h4>
+    return SEC(L3('Jautāt AI', 'Спросить AI', 'Ask AI'), `
       <div class="ai-ask"><input id="aiQ" class="input" placeholder="${L3('Piem., cik izvests Hipokrāta ielā oktobrī?', 'Напр., сколько вывезено с Hipokrāta iela в октябре?', 'E.g. how much was collected on Hipokrāta iela in October?')}" value="${esc(a ? a.q : '')}" onkeydown="if(event.key==='Enter')aiAskRun()">
         <button type="button" class="btn btn-primary" id="aiQBtn" onclick="aiAskRun()">${L3('Jautāt', 'Спросить', 'Ask')}</button></div>
       ${a && a.text ? `<div class="ai-answer">${esc(a.text)}</div>` : ''}
-      <button type="button" class="btn btn-ghost btn-block" id="aiSumBtn" style="margin-top:10px" onclick="aiSumRun()">${L3('Kopsavilkums', 'Сводка', 'Summary')} · ${esc(periodName)}</button>
-      ${sum ? `<div class="ai-answer">${esc(sum)}</div>` : ''}
-    </div>`;
+      <button type="button" class="u-btn line" id="aiSumBtn" onclick="aiSumRun()">${L3('Kopsavilkums', 'Сводка', 'Summary')} · ${esc(periodName)}</button>
+      ${sum ? `<div class="ai-answer">${esc(sum)}</div>` : ''}`, 'pad v2-ai');
   }
+
   function aiAskRun(){
     const q = (document.getElementById('aiQ').value || '').trim(); if (!q) return;
     const btn = document.getElementById('aiQBtn'); setBusy(btn, true, L3('Domā…', 'Думает…', 'Thinking…'));
@@ -4845,19 +4808,16 @@
       return a && b && b >= a ? (b - a) / 36e5 : null;
     }).filter(h => h != null).sort((a, b) => a - b);
     const fmtH = h => h < 24 ? Math.max(1, Math.round(h)) + ' ' + L3('h', 'ч', 'h') : fmt(Math.round(h / 2.4) / 10, 1) + ' ' + L3('d.', 'дн.', 'd');
-    if (!hrs.length) return `<div class="card section-card"><h4>${IC.clockSm.replace('width="12" height="12"', 'width="18" height="18"')} ${L3('Izvešanas ātrums', 'Скорость вывоза', 'Collection speed')}</h4>
-      <p class="hint" style="margin:0">${L3('Vēl nav datu. Laiks no pieteikuma līdz izpildei tiek saglabāts katram pieteikumam, ko izpilda no šī brīža.', 'Данных пока нет. Время от заявки до выполнения сохраняется для каждой заявки, выполненной с этого момента.', 'No data yet. The time from request to completion is saved for every request completed from now on.')}</p></div>`;
+    const T = L3('Izvešanas ātrums', 'Скорость вывоза', 'Collection speed');
+    if (!hrs.length) return SEC(T, `<p class="v2-note">${L3('Vēl nav datu. Laiks no pieteikuma līdz izpildei tiek saglabāts katram pieteikumam, ko izpilda no šī brīža.', 'Данных пока нет. Время от заявки до выполнения сохраняется для каждой заявки, выполненной с этого момента.', 'No data yet. The time from request to completion is saved for every request completed from now on.')}</p>`);
     const avgH = hrs.reduce((s, h) => s + h, 0) / hrs.length;
     const med = hrs[Math.floor(hrs.length / 2)];
     const inTime = Math.round(hrs.filter(h => h <= 7 * 24).length / hrs.length * 100);
-    return `<div class="card section-card"><h4>${IC.clockSm.replace('width="12" height="12"', 'width="18" height="18"')} ${L3('Izvešanas ātrums', 'Скорость вывоза', 'Collection speed')}</h4>
-      <p class="hint">${L3('Laiks no pieteikuma līdz izpildei', 'Время от заявки до выполнения', 'Time from request to completion')} · ${L3(hrs.length + ' ' + (hrs.length === 1 ? 'pieteikums' : 'pieteikumi'), PLN(hrs.length, [], ['заявка', 'заявки', 'заявок'], []), PLN(hrs.length, [], [], ['request', 'requests']))}</p>
-      <div class="speed-grid">
-        <div><b>${fmtH(avgH)}</b><small>${L3('vidēji', 'в среднем', 'average')}</small></div>
-        <div><b>${fmtH(med)}</b><small>${L3('mediāna', 'медиана', 'median')}</small></div>
-        <div><b>${inTime}%</b><small>${L3('7 dienās', 'за 7 дней', 'within 7 days')}</small></div>
-      </div>${speedBreak(inPeriod, fmtH)}</div>`;
+    return SEC(T, `<p class="v2-note">${L3('Laiks no pieteikuma līdz izpildei', 'Время от заявки до выполнения', 'Time from request to completion')} · ${L3(hrs.length + ' ' + (hrs.length === 1 ? 'pieteikums' : 'pieteikumi'), PLN(hrs.length, [], ['заявка', 'заявки', 'заявок'], []), PLN(hrs.length, [], [], ['request', 'requests']))}</p>`
+      + KV(L3('Vidēji', 'В среднем', 'Average'), fmtH(avgH)) + KV(L3('Mediāna', 'Медиана', 'Median'), fmtH(med)) + KV(L3('7 dienās', 'За 7 дней', 'Within 7 days'), inTime + '%')
+      + speedBreak(inPeriod, fmtH));
   }
+
   /* Reakcijas laiks pa izvedējiem un mēnešiem (pieteikts → izvests, vidēji) */
   function speedBreak(inPeriod, fmtH){
     const S = {}, M = {};
@@ -5388,6 +5348,46 @@ html[data-sh] .v2-chart .ycol.now .bar.stack span,html[data-sh] .v2-chart .ycol.
     .seg.kind-filter button.on{background:var(--u-dark,#17201c);border-color:var(--u-dark,#17201c);color:var(--u-on-dark,#fff);box-shadow:none}
     .seg.kind-filter b{min-width:0;height:auto;padding:0;background:none!important;color:inherit;opacity:.6;font:600 14px/1 var(--u-font,inherit)}
     .seg.kind-filter i{display:none}
+
+/* 8.8 visa statistika vienā stilā: virsraksts + viena balta kartīte */
+html[data-sh] .v2-cap{margin:18px 0 0!important;padding:0 0 8px!important;font:800 13px/1.3 var(--u-font)!important;color:var(--u-ink-3)!important}
+html[data-sh] .v2-cap span{font-weight:600}
+html[data-sh] .v2-card{padding:4px 16px!important;margin:0!important}
+html[data-sh] .v2-card.pad{padding:16px!important;display:flex;flex-direction:column;gap:10px}
+html[data-sh] .v2-card .u-row{cursor:default}html[data-sh] .v2-card [role=button].u-row,html[data-sh] .v2-card button.u-row{cursor:pointer}
+html[data-sh] .v2-card>.u-row:first-child,html[data-sh] .v2-card>.v2-note+.u-row,html[data-sh] .v2-card>.u-kv:first-child,html[data-sh] .v2-card>.v2-note+.u-kv{border-top:0}
+html[data-sh] .v2-card .u-row small+small{margin-top:2px}
+html[data-sh] .v2-note{margin:0;padding:12px 0 6px;font:500 14px/1.4 var(--u-font);color:var(--u-ink-3)}
+html[data-sh] .v2-ok{display:flex;align-items:center;gap:10px;padding:14px 0;font:700 15px/1.35 var(--u-font);color:var(--u-ok)}
+html[data-sh] .u-kv span small{display:block;font:500 13px/1.3 var(--u-font);color:var(--u-ink-3);margin-top:2px}
+html[data-sh] .u-kv b,html[data-sh] .v2-num{font-variant-numeric:tabular-nums;white-space:nowrap}
+html[data-sh] .v2-num{flex:none;font:800 16px/1.3 var(--u-font)!important}
+html[data-sh] .v2-kg{padding-top:14px!important}html[data-sh] .v2-kg span{font:800 15px/1.3 var(--u-font);color:var(--u-ink)}
+html[data-sh] .v2-kg b small{font:600 13px/1 var(--u-font);color:var(--u-ink-3)}
+html[data-sh] .v2-krow.on b:not(.v2-num){color:var(--u-brand)}
+html[data-sh] .v2-dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--c)}
+html[data-sh] .v2-card .tbl-wrap{border:0!important;background:none!important;box-shadow:none!important;border-radius:0!important;margin:4px 0!important;padding:0!important;overflow-x:auto}
+html[data-sh] .v2-card .tbl{width:100%;border-collapse:collapse;font:600 15px/1.3 var(--u-font)!important;background:none!important}
+html[data-sh] .v2-card .tbl th{font:800 13px/1.3 var(--u-font)!important;color:var(--u-ink-3)!important;text-align:right;padding:10px 0 8px 10px!important;background:none!important;border:0!important;white-space:nowrap}
+html[data-sh] .v2-card .tbl th:first-child,html[data-sh] .v2-card .tbl td:first-child{text-align:left;padding-left:0!important}
+html[data-sh] .v2-card .tbl th small{display:block;font-weight:600}
+html[data-sh] .v2-card .tbl td{padding:11px 0 11px 10px!important;border:0!important;border-top:1px solid var(--u-line)!important;text-align:right;font-variant-numeric:tabular-nums;background:none!important;color:var(--u-ink)}
+html[data-sh] .v2-card .tbl td small{display:block;font-size:12px;color:var(--u-ink-3)}
+html[data-sh] .v2-card .tbl tfoot td{font-weight:800}
+html[data-sh] .v2-card .tbl td.m3{font-weight:800}
+html[data-sh] .v2-card .tbl tr.sel td{color:var(--u-brand)}
+html[data-sh] .v2-card .tbl tr.click{cursor:pointer}
+html[data-sh] .v2-card .kd{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:8px}
+@media (max-width:480px){html[data-sh] .v2-card .tbl{font-size:14px!important}html[data-sh] .v2-card .tbl th{font-size:12px!important}html[data-sh] .v2-card .tbl th,html[data-sh] .v2-card .tbl td{padding-left:7px!important}}
+html[data-sh] .v2-ai .ai-ask{display:flex;gap:8px}html[data-sh] .v2-ai .ai-ask .input{flex:1;min-width:0}
+html[data-sh] .v2-ai .ai-ask .btn{flex:none;padding:0 18px!important}
+html[data-sh] .ai-answer{border:0!important;background:var(--u-field)!important;border-radius:12px!important;padding:12px 14px!important;font:500 15px/1.45 var(--u-font)!important;white-space:pre-wrap}
+html[data-sh] .v2-arow b{overflow-wrap:anywhere}
+html[data-sh] .v2-hint{margin:8px 2px 0!important;font:500 13px/1.4 var(--u-font)!important}
+html[data-sh] #addrCard .search{margin-bottom:10px}
+html[data-sh] .export-row{margin-top:20px!important}
+html[data-sh] .export-btn small{display:none!important}
+html[data-sh] .stat-filters{gap:10px!important}
 </style>
 <style>/* ===== Pievienot sākuma ekrānam (kā Aizvietošanā) ===== */
     .a2hs{position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom, 0px) + 14px);z-index:10;max-width:460px;margin:0 auto;padding:14px 14px 12px;
