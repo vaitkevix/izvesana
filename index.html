@@ -9,7 +9,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Izvešana">
-  <meta name="author" content="VAITKEVIX, SIA">
+  <meta name="author" content="VAITKEVIX">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
   <link rel="apple-touch-icon" href="icon.png">
@@ -52,6 +52,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://vaitkevix.cloud/sh/ui/sh-ui.css?v=1">
   <style>
 :root{--r-base:14px;--r-xs:calc(var(--r-base)*.5);--r-sm:calc(var(--r-base)*.72);--r-md:var(--r-base);--r-lg:calc(var(--r-base)*1.43);--r-xl:calc(var(--r-base)*2);--r-pill:999px}/*SH rādiusi: maini --r-base*/
 
@@ -1402,7 +1403,7 @@
     @media (max-width:440px){.kind small{font-size:11px}}
   </style>
 
-<!--SH-THEME--><link rel="stylesheet" href="sh-theme.css?v=4"><script>/*SH tēma: kopīga ar portālu (sh_theme), mainās uzreiz*/(function(d){d.setAttribute("data-sh","izv");function a(t){d.setAttribute("data-theme",t==="dark"?"dark":"light")}try{a(localStorage.getItem("sh_theme"))}catch(e){}addEventListener("storage",function(e){if(e.key==="sh_theme")a(e.newValue)});addEventListener("message",function(e){var m=e.data;if(e.origin===location.origin&&m&&m.sh==="theme")a(m.t)})})(document.documentElement)</script><!--/SH-THEME-->
+<!--SH-THEME--><script>/*SH tēma: kopīga ar portālu (sh_theme), mainās uzreiz*/(function(d){d.setAttribute("data-sh","izv");function a(t){d.setAttribute("data-theme",t==="dark"?"dark":"light")}try{a(localStorage.getItem("sh_theme"))}catch(e){}addEventListener("storage",function(e){if(e.key==="sh_theme")a(e.newValue)});addEventListener("message",function(e){var m=e.data;if(e.origin===location.origin&&m&&m.sh==="theme")a(m.t)})})(document.documentElement)</script><!--/SH-THEME-->
 </head>
 <body>
 <canvas id="leaves"></canvas>
@@ -1416,7 +1417,7 @@
       </div>
       <div class="brand-text">
         <h1>Izvešana</h1>
-        <p>Lapas · zari · bio</p>
+        <p id="appSub">Lapas · zari · bio</p>
       </div>
       <div class="actions">
         <button class="icon-btn help-btn" title="Kā lietot?" aria-label="Kā lietot?" onclick="openHelp()">?</button>
@@ -1468,7 +1469,7 @@
       <p>Kur un ko jāizved</p>
     </div>
     <form id="taskForm" class="card panel" onsubmit="handleFormSubmit(event)" novalidate>
-      <button type="button" class="ai-btn ai-only" id="aiMsgBtn" hidden onclick="aiFromMsg()"><span><b>Pieteikt ar mākslīgo intelektu jeb AI</b><small>Ielīmējiet vai nodiktējiet ziņu — forma aizpildīsies pati</small></span></button>
+      <button type="button" class="ai-btn ai-only" id="aiMsgBtn" hidden onclick="aiFromMsg()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span><b>Var pieteikt ar balsi vai ielīmēt ziņu (AI)</b></span></button>
       <div class="field">
         <span class="label">Bilde pirms <span class="req">· obligāti</span></span>
         <p class="photo-hint">Vispirms nofotografējiet, kas jāizved.</p>
@@ -1573,10 +1574,10 @@
         </div>
         <textarea id="comment" class="textarea" placeholder="Piem., pie vārtiem, zvanīt pirms ierašanās…" oninput="syncShortcuts()"></textarea>
       </div>
-      <button type="submit" id="submitBtn" class="btn btn-primary btn-block">Nosūtīt pieteikumu</button>
+      <button type="submit" id="submitBtn" class="btn btn-primary btn-block"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></svg>Nosūtīt pieteikumu</button>
     </form>
     <details class="card section-card" id="regCard" style="margin-top:16px" ontoggle="if(this.open)regLoad()">
-      <summary style="cursor:pointer;font-weight:800;list-style:none">🔁 Regulārie pieteikumi <span class="hint" style="font-weight:600">· izveidojas paši ik N dienas/nedēļas</span></summary>
+      <summary style="cursor:pointer;font-weight:800;list-style:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-right:6px"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg>Regulārie pieteikumi <span class="hint" style="font-weight:600">· izveidojas paši ik N dienas/nedēļas</span></summary>
       <div id="regBody" style="margin-top:12px"><div class="skel"></div></div>
     </details>
   </section>
@@ -1597,9 +1598,9 @@
         <input class="input" id="searchInput" placeholder="Adrese, pasūtītājs vai ID" oninput="onSearch(this.value)">
       </div>
       <div class="seg" id="filterSeg">
-        <button data-f="all" onclick="setFilter('all')">Visi</button>
         <button class="on" data-f="pending" onclick="setFilter('pending')">Neizpildīti</button>
         <button data-f="done" onclick="setFilter('done')">Izpildīti</button>
+        <button data-f="all" onclick="setFilter('all')">Visi</button>
         <button data-f="cancelled" onclick="setFilter('cancelled')">Atcelti</button>
       </div>
     </div>
@@ -1640,16 +1641,6 @@
       <select class="select" id="statYear" onchange="state.statYear=+this.value;state.statMonth='all';renderStatsView()"></select>
       <select class="select" id="statMonth" onchange="state.statMonth=this.value;renderStatsView()"></select>
     </div>
-    <div class="export-row" id="exportRow">
-      <button type="button" class="export-btn" id="exportBtn" onclick="exportExcel()">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/></svg>
-        <span>Eksportēt Excel <small id="exportYear"></small></span>
-      </button>
-      <button type="button" class="export-btn pdf" id="pdfBtn" onclick="exportPdf()">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>
-        <span><span id="pdfLabel">Atskaite PDF</span> <small id="pdfPeriod"></small></span>
-      </button>
-    </div>
     <div id="statsTop"><div class="skel"></div></div>
     <div class="card section-card" id="addrCard">
       <h4>
@@ -1663,8 +1654,18 @@
       </div>
       <div class="addr-list" id="statAddrList"></div>
     </div>
+    <div class="export-row" id="exportRow">
+      <button type="button" class="export-btn" id="exportBtn" onclick="exportExcel()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/></svg>
+        <span>Eksportēt Excel <small id="exportYear"></small></span>
+      </button>
+      <button type="button" class="export-btn pdf" id="pdfBtn" onclick="exportPdf()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>
+        <span><span id="pdfLabel">Atskaite PDF</span> <small id="pdfPeriod"></small></span>
+      </button>
+    </div>
   </section>
-  <footer class="copyright">© <span id="copyYear">2026</span> VAITKEVIX, SIA · Visas tiesības aizsargātas</footer>
+  <footer class="copyright"><span id="copyYear" hidden></span>© VAITKEVIX</footer>
 </main>
 </div>
 
@@ -1848,14 +1849,14 @@
     'Steidzami': ['Срочно', 'Urgent'], 'Izvedējs redzēs šo pieteikumu saraksta augšā': ['Вывозчик увидит эту заявку вверху списка', 'The carrier will see this request at the top of the list'],
     'Komentārs': ['Комментарий', 'Comment'], '· nav obligāti': ['· не обязательно', '· optional'],
     'Vairākās vietās': ['В нескольких местах', 'In several places'], 'Pie vārtiem': ['У ворот', 'At the gate'], 'Pagalmā': ['Во дворе', 'In the yard'], 'Pie konteineriem': ['У контейнеров', 'By the bins'], 'Zvanīt pirms': ['Позвонить заранее', 'Call first'],
-    'Nosūtīt pieteikumu': ['Отправить заявку', 'Send request'], '🔁 Regulārie pieteikumi': ['🔁 Регулярные заявки', '🔁 Recurring requests'], '· izveidojas paši ik N dienas/nedēļas': ['· создаются сами каждые N дней/недель', '· created automatically every N days/weeks'],
+    'Nosūtīt pieteikumu': ['Отправить заявку', 'Send request'], 'Regulārie pieteikumi': ['Регулярные заявки', 'Recurring requests'], 'Var pieteikt ar balsi vai ielīmēt ziņu (AI)': ['Можно заказать голосом или вставить сообщение (AI)', 'Request by voice or paste a message (AI)'], '· izveidojas paši ik N dienas/nedēļas': ['· создаются сами каждые N дней/недель', '· created automatically every N days/weeks'],
     'Uzspiediet uz pieteikuma, lai redzētu detaļas un bildes': ['Нажмите на заявку, чтобы увидеть детали и фото', 'Tap a request to see details and photos'],
     'Visi': ['Все', 'All'], 'Neizpildīti': ['Открытые', 'Open'], 'Izpildīti': ['Выполненные', 'Done'], 'Atcelti': ['Отменённые', 'Cancelled'],
     'Neizpildītie pieteikumi': ['Невыполненные заявки', 'Open requests'], 'Atveriet pieteikumu un atzīmējiet izpildi.': ['Откройте заявку и отметьте выполнение.', 'Open a request and mark it as done.'],
     'Izvestais apjoms pa mēnešiem un adresēm, pēc pieteikuma datuma': ['Вывезенный объём по месяцам и адресам, по дате заявки', 'Collected amount by month and address, by request date'],
     'Eksportēt Excel': ['Экспорт в Excel', 'Export Excel'], 'Atskaite PDF': ['Отчёт PDF', 'PDF report'], 'Pa adresēm': ['По адресам', 'By address'],
     'Sakārtots pēc izvestajiem m³. Vairāk izvests — augstāk.': ['Сортировка по вывезенным м³. Больше вывезено — выше.', 'Sorted by collected m³. More collected — higher up.'],
-    'VAITKEVIX, SIA · Visas tiesības aizsargātas': ['VAITKEVIX, SIA · Все права защищены', 'VAITKEVIX, SIA · All rights reserved'], 'Kā lietot?': ['Как пользоваться?', 'How to use?'],
+    'Kā lietot?': ['Как пользоваться?', 'How to use?'],
     'Gaišais / tumšais režīms': ['Светлая / тёмная тема', 'Light / dark mode'], 'Atjaunot': ['Обновить', 'Refresh'], 'Lādē adreses…': ['Загрузка адресов…', 'Loading addresses…'], 'Notīrīt adresi': ['Очистить адрес', 'Clear address'],
     'Ko jāizved': ['Что вывезти', 'What to collect'], 'Piem., pie vārtiem, zvanīt pirms ierašanās…': ['Напр., у ворот, позвонить перед приездом…', 'E.g. at the gate, call before arriving…'],
     'Adrese, pasūtītājs vai ID': ['Адрес, заказчик или ID', 'Address, requester or ID'], 'Meklēt adresi…': ['Искать адрес…', 'Search address…'], 'Atvērt jaunā cilnē': ['Открыть в новой вкладке', 'Open in a new tab'],
@@ -1988,8 +1989,9 @@
   }
 
   function setBusy(btn, busy, label){
+    if (btn.__ic === undefined){ const sv = btn.querySelector(':scope > svg'); btn.__ic = sv ? sv.outerHTML : ''; }   // ikona paliek pēc saglabāšanas
     btn.disabled = busy;
-    btn.innerHTML = busy ? '<span class="spinner"></span>' + esc(label) : esc(label);
+    btn.innerHTML = busy ? '<span class="spinner"></span>' + esc(label) : btn.__ic + esc(label);
   }
 
   function countUp(el, to, dec){
@@ -2137,7 +2139,16 @@
   }
 
 
-  function dropzone(key){
+  function dropzone(key, tile){   // tile = īsais nosaukums flīzei (izvedēja «Pirms» / «Pēc»)
+    if (tile) return `
+      <div class="drop tile tile-${key[0]}" id="dz_${key}">
+        <input type="file" accept="image/*" multiple id="file_${key}" onchange="onPhoto(event,'${key}')">
+        <div class="thumbs" id="th_${key}"></div>
+        <label for="file_${key}" class="drop-empty">
+          <span class="ic">${IC.camLg}</span>
+          <span><b>${tile}</b><small id="dzt_${key}"></small></span>
+        </label>
+      </div>`;
     return `
       <div class="drop" id="dz_${key}">
         <input type="file" accept="image/*" multiple id="file_${key}" onchange="onPhoto(event,'${key}')">
@@ -2158,7 +2169,7 @@
         <button type="button" class="rm" onclick="removePhoto('${key}',${i})" aria-label="${L3('Noņemt bildi', 'Убрать фото', 'Remove photo')} ${i + 1}">${IC.x}</button></div>`).join('');
     dz.classList.toggle('some', list.length > 0);
     dz.classList.toggle('full', list.length >= MAX_PHOTOS);
-    document.getElementById('dzt_' + key).textContent = list.length ? L3('Pievienot vēl', 'Добавить ещё', 'Add more') + ' (' + list.length + '/' + MAX_PHOTOS + ')' : L3('Pievienot bildes', 'Добавить фото', 'Add photos');
+    document.getElementById('dzt_' + key).textContent = dz.classList.contains('tile') ? (list.length ? '+ (' + list.length + '/' + MAX_PHOTOS + ')' : '') : list.length ? L3('Pievienot vēl', 'Добавить ещё', 'Add more') + ' (' + list.length + '/' + MAX_PHOTOS + ')' : L3('Pievienot bildes', 'Добавить фото', 'Add photos');
   }
 
   function onPhoto(e, key){
@@ -2448,7 +2459,7 @@
     if (state.loaded && state.tab !== 'analytics') state.statsDirty = true;
     const rc = document.getElementById('regCard'); if (rc && rc.open && state.reg) regDraw({ status: 'success', list: state.reg });
     if (!document.getElementById('photoModal').hidden) showPhoto();
-    moveTabInd();
+    moveTabInd(); setSub();
   }
 
 
@@ -2523,8 +2534,16 @@
     ind.style.transform = `translateX(${btn.offsetLeft - 5}px)`;
   }
 
+  /* Apakšvirsraksts zem «Izvešana» pēc cilnes (Figma 8.1–8.8) */
+  function setSub(){
+    const el = document.getElementById('appSub'); if (!el) return;
+    const id = state.tab || 'new-task';
+    el.textContent = id === 'carrier' ? (state.unlocked && carrierName() ? carrierName() : L3('Izvedējs (SIA)', 'Вывозчик (SIA)', 'Carrier (SIA)'))
+      : id === 'analytics' ? L3('Statistika', 'Статистика', 'Statistics') : L3('Lapas · zari · bio', 'Листья · ветки · био', 'Leaves · branches · bio');
+  }
   function switchTab(id){
     state.tab = id;
+    setTimeout(setSub, 0);
     document.body.classList.toggle('tab-carrier', id === 'carrier');
     document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === id));
     document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === id));
@@ -4185,6 +4204,7 @@
 
 
   function renderCarrierList(){
+    setSub();
     const box = document.getElementById('carrierContainer');
     const head = document.getElementById('carrierHead');
 
@@ -4298,18 +4318,23 @@
         <details class="complete" data-r="${r}" ${openRows[r] ? 'open' : ''}>
           <summary>${IC.check} ${L3('Atzīmēt izpildi', 'Отметить выполнение', 'Mark as done')} ${IC.chev}</summary>
           <div class="body">
-            <div class="field">
-              <span class="label">${L3('Bilde pirms savākšanas', 'Фото до сбора', 'Photo before pickup')} <span class="req">· ${L3('obligāti', 'обязательно', 'required')}</span></span>
-              <p class="photo-hint">${L3('Nofotografējiet atkritumus, pirms tos savācat.', 'Сфотографируйте отходы до того, как их забрать.', 'Photograph the waste before you pick it up.')}</p>
-              ${dropzone('b' + r)}
+            <p class="photo-hint">${L3('Nofotografējiet atkritumus pirms savākšanas un pēc izvešanas. Abas bildes ir obligātas.', 'Сфотографируйте отходы до сбора и после вывоза. Оба фото обязательны.', 'Photograph the waste before pickup and after collection. Both photos are required.')}</p>
+            <div class="ph2">
+              ${dropzone('b' + r, L3('Pirms', 'До', 'Before') + ' · ' + OBL())}
+              ${dropzone('c' + r, L3('Pēc', 'После', 'After') + ' · ' + OBL())}
             </div>
+            <div class="ai-note ${(state.aiCmp[r] || {}).cls || ''}" id="aic_${r}" ${state.aiCmp[r] ? '' : 'hidden'}>${(state.aiCmp[r] || {}).html || ''}</div>
             ${usesBags(t) ? `
             <div class="field">
               <label class="label" for="bg_${r}">${L3('Izvesto maisu skaits', 'Число вывезенных мешков', 'Number of bags collected')} <span class="opt">· ${L3('150 l maisi', 'мешки 150 л', '150 l bags')}</span></label>
-              <input class="input" type="text" inputmode="numeric" autocomplete="off" id="bg_${r}" placeholder="${L3('Piem., 20', 'Напр., 20', 'E.g. 20')}" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,4);bagsPreview(${r})">
-              <div class="coef">
-                <label><input type="checkbox" id="hv_${r}" onchange="bagsPreview(${r})"><span>${L3('Smagi maisi', 'Тяжёлые мешки', 'Heavy bags')}</span><b>+10%</b></label>
-                <label><input type="checkbox" id="mx_${r}" onchange="bagsPreview(${r})"><span>${L3('Sadzīves atkritumi lapu maisos', 'Бытовой мусор в мешках с листьями', 'Household waste in leaf bags')}</span><b>+5%</b></label>
+              <div class="u-step bag-step">
+                <button type="button" aria-label="${L3('Mazāk', 'Меньше', 'Less')}" onclick="bagStep(${r},-1)">–</button>
+                <input class="input" type="text" inputmode="numeric" autocomplete="off" id="bg_${r}" placeholder="0" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,4);bagsPreview(${r})">
+                <button type="button" aria-label="${L3('Vairāk', 'Больше', 'More')}" onclick="bagStep(${r},1)">+</button>
+              </div>
+              <div class="u-card coef2">
+                <label class="u-switch"><span class="u-t"><b>${L3('Smagi maisi', 'Тяжёлые мешки', 'Heavy bags')}</b><small>${L3('+10 % pie apjoma', '+10 % к объёму', '+10 % to the amount')}</small></span><input type="checkbox" id="hv_${r}" onchange="bagsPreview(${r})"></label>
+                <label class="u-switch"><span class="u-t"><b>${L3('Sadzīves atkritumi lapu maisos', 'Бытовой мусор в мешках с листьями', 'Household waste in leaf bags')}</b><small>+5 %</small></span><input type="checkbox" id="mx_${r}" onchange="bagsPreview(${r})"></label>
               </div>
               <div class="m3-pv" id="pv_${r}"><span>${L3('Ievadiet maisu skaitu — m³ aprēķinās uzreiz', 'Введите число мешков — м³ посчитается сразу', 'Enter the number of bags — m³ is calculated at once')}</span></div>
             </div>` : `
@@ -4319,19 +4344,17 @@
               <div class="ai-note warn" id="m3w_${r}" hidden></div>
             </div>`}
             <div class="field">
-              <span class="label">${L3('Bilde pēc', 'Фото после', 'Photo after')} <span class="req">· ${L3('obligāti', 'обязательно', 'required')}</span></span>
-              ${dropzone('c' + r)}
-              <div class="ai-note ${(state.aiCmp[r] || {}).cls || ''}" id="aic_${r}" ${state.aiCmp[r] ? '' : 'hidden'}>${(state.aiCmp[r] || {}).html || ''}</div>
-            </div>
-            <div class="field" style="margin-bottom:22px">
               <label class="label" for="cc_${r}">${L3('Komentārs', 'Комментарий', 'Comment')} <span class="opt">· ${L3('nav obligāti', 'не обязательно', 'optional')}</span></label>
-              <textarea class="textarea" id="cc_${r}" placeholder="${L3('Piezīmes par izvešanu…', 'Заметки о вывозе…', 'Notes about the collection…')}"></textarea>
+              <textarea class="textarea" id="cc_${r}" placeholder="${L3('Piemēram: maisi pie vārtiem', 'Например: мешки у ворот', 'For example: bags by the gate')}"></textarea>
             </div>
-            <button class="btn btn-primary btn-block" id="compBtn_${r}" onclick="submitTaskCompletion(${r})">${L3('Apstiprināt izpildi', 'Подтвердить выполнение', 'Confirm completion')}</button>
+            <div class="comp-btns">
+              <button class="btn btn-primary btn-block" id="compBtn_${r}" onclick="submitTaskCompletion(${r})">${IC.check}${L3('Apstiprināt izpildi', 'Подтвердить выполнение', 'Confirm completion')}</button>
+              <button type="button" class="u-btn line" onclick="problemAsk(${r})">${IC.alertSm}${L3('Nevarēja izvest', 'Не смог вывезти', 'Could not collect')}</button>
+            </div>
           </div>
         </details>
       </article>`;
-    }).join('') + '</div>' + carrierDoneHtml();
+    }).join('') + '</div>' + carrierDoneHtml() + routeFoot(pending);
     renderSortBar();
     if (state.carrierSort === 'map') updateMap(pending);
 
@@ -4467,6 +4490,15 @@
         carrierComment: document.getElementById('cc_' + r).value,
         aiNote: (state.aiCmp[r] || {}).warn || ''
       }));
+  }
+  const OBL = () => L3('obligāti', 'обязательно', 'required');
+  /* Maisu skaits ar − / + (no tukša sāk ar pieteikumā norādīto) */
+  function bagStep(r, d){
+    const el = document.getElementById('bg_' + r); if (!el) return;
+    let v = parseInt(el.value, 10);
+    if (!(v > 0)){ const t = state.tasks.find(x => x.rowIndex === r); const e = parseInt(t && t.bagsEst, 10); v = d > 0 ? (e > 0 ? e : 1) : 0; }
+    else v = Math.min(1000, Math.max(0, v + d));
+    el.value = v > 0 ? String(v) : ''; bagsPreview(r);
   }
   function jumpToTask(id){
     const el = document.querySelector('#carrierContainer article[data-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]');
@@ -4733,6 +4765,16 @@
       <div class="links"><a class="chip-link waze" href="${wazeUrl(t.address)}" target="_blank">${IC.waze} Waze</a>
         <button type="button" class="chip-link" data-id="${esc(t.id)}" onclick="jumpToTask(this.dataset.id)">${IC.check} ${L3('Atvērt', 'Открыть', 'Open')}</button>
         <button type="button" class="chip-link ghost" onclick="state.routeI=${(i + 1) % order.length};renderCarrierList()">${L3('Nākamais →', 'Следующий →', 'Next →')}</button></div></div>`;
+  }
+  /* Viena galvenā poga apakšā (Figma 8.4/8.5): «Sākt maršrutu» vai maršrutā / kartē — «Braukt · Waze» */
+  function routeFoot(list){
+    if (!list.length) return '';
+    const mode = state.carrierSort;
+    if (mode === 'route' || mode === 'map'){
+      const t = mode === 'route' ? list[Math.min(state.routeI || 0, list.length - 1)] : list[0];
+      return `<div class="v2-foot"><a class="u-btn" href="${wazeUrl(t.address)}" target="_blank" rel="noopener">${IC.waze}<span>${L3('Braukt', 'Ехать', 'Drive')} · Waze</span></a></div>`;
+    }
+    return `<div class="v2-foot"><button type="button" class="u-btn" onclick="state.routeI=0;setCarrierSort('route');scrollTo({top:0,behavior:'smooth'})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>${L3('Sākt maršrutu', 'Начать маршрут', 'Start route')}</button></div>`;
   }
   function speedCard(inPeriod){
     const hrs = inPeriod.map(r => r.t).filter(t => isDone(t) && t.doneAt).map(t => {
@@ -5028,6 +5070,173 @@
 </script>
 
 <script src="https://vaitkevix.cloud/sh/api/apv.js" defer></script><!-- apvienotie objekti → «Apvienots» (no Mājas lietas) -->
+<style id="v2">
+/* ===== Portāls v2 (Figma «Portāls v2 — ērtāks», 8.1–8.8): tokeni no sh-ui.css, cilnes = teksts + zaļa svītra, viena galvenā poga apakšā. © VAITKEVIX ===== */
+html[data-sh],html[data-sh][data-theme]{
+  --bg:var(--u-bg);--surface:var(--u-surf);--surface-solid:var(--u-surf);--surface-2:var(--u-field);
+  --ink:var(--u-ink);--ink-2:var(--u-ink-2);--ink-3:var(--u-ink-3);--line:var(--u-line);--line-2:var(--u-line);
+  --brand:var(--u-brand);--brand-2:var(--u-brand);--brand-dark:var(--u-brand);--brand-soft:var(--u-ok-bg);
+  --radius:16px;--radius-sm:12px;--shadow:none;--g-shadow:none;--g-shadow-sm:none
+}
+html[data-sh] body{background:var(--u-bg)!important;color:var(--u-ink);font-family:var(--u-font)!important;font-size:16px}
+html[data-sh] body::before,html[data-sh] #leaves,html[data-sh] #hero,html[data-sh] .view-head>h2,html[data-sh] .view-head>p{display:none!important}
+html[data-sh] main{max-width:760px!important;margin:0 auto!important;padding:12px 20px calc(24px + env(safe-area-inset-bottom,0px))!important}
+
+/* Galva: ikona savā krāsā · Izvešana · apakšvirsraksts · cilnes */
+html[data-sh] .topbar{position:relative!important;background:var(--u-bg)!important;border:0!important;box-shadow:none!important}
+html[data-sh] .topbar::before{display:none!important}
+html[data-sh] .topbar-inner{max-width:760px!important;margin:0 auto;padding:18px 20px 0!important}
+html[data-sh] .brand-row{gap:12px!important}
+html[data-sh] .logo{width:56px!important;height:56px!important;border-radius:24%!important;background:linear-gradient(#fbefc6,#f1d98c)!important;color:#7a5600!important;box-shadow:none!important}
+html[data-sh] .logo svg{width:30px;height:30px;stroke-width:1.7}
+html[data-sh] .brand-text h1{font:800 28px/1.15 var(--u-font)!important;letter-spacing:-.02em!important;color:var(--u-ink)!important;white-space:nowrap}
+html[data-sh] .brand-text p{margin-top:2px!important;font:600 14px/1.3 var(--u-font)!important;color:var(--u-ink-3)!important}
+html[data-sh] .theme-btn{display:none!important}
+html[data-sh] .icon-btn{width:44px!important;height:44px!important;background:transparent!important;border:0!important;box-shadow:none!important;color:var(--u-ink-3)!important}
+html[data-sh] .tabs{position:static!important;display:flex!important;gap:20px;margin:16px 0 0!important;padding:0!important;background:none!important;border:0!important;border-bottom:1px solid var(--u-line)!important;border-radius:0!important;box-shadow:none!important;transform:none!important;opacity:1!important;pointer-events:auto!important;overflow-x:auto;scrollbar-width:none}
+html[data-sh] .tabs::-webkit-scrollbar{display:none}
+html[data-sh] .tab-ind{display:none!important}
+html[data-sh] .tab{flex:none!important;flex-direction:row!important;gap:6px!important;padding:4px 0 8px!important;min-height:0!important;font:600 16px/1.2 var(--u-font)!important;color:var(--u-ink-3)!important;border-bottom:2.5px solid transparent!important;margin-bottom:-1px;border-radius:0!important}
+html[data-sh] .tab svg{display:none!important}
+html[data-sh] .tab.active{font-weight:800!important;color:var(--u-brand)!important;border-bottom-color:var(--u-brand)!important}
+html[data-sh] .tab .count{position:static!important;min-width:20px;height:20px;padding:0 6px;border-radius:8px!important;background:var(--u-warn-bg)!important;color:var(--u-warn)!important;font:800 12px/20px var(--u-font)!important;box-shadow:none!important}
+
+/* Kartītes, saraksti */
+html[data-sh] .card{background:var(--u-surf)!important;border:1px solid var(--u-line)!important;border-radius:16px!important;box-shadow:none!important}
+html[data-sh] .task::before{display:none!important}
+html[data-sh] .task-top .addr{font:800 17px/1.3 var(--u-font)!important;color:var(--u-ink)}
+html[data-sh] .task-top .sub{font:500 14px/1.35 var(--u-font)!important;color:var(--u-ink-3)!important}
+html[data-sh] .pill,html[data-sh] .tag,html[data-sh] .km-pill{border-radius:8px!important;font:800 12px/16px var(--u-font)!important;padding:4px 10px!important;box-shadow:none!important}
+html[data-sh] .pill::before{display:none!important}
+html[data-sh] .pill.pending{background:var(--u-mut-bg)!important;color:var(--u-mut)!important}
+html[data-sh] .pill.done{background:var(--u-ok-bg)!important;color:var(--u-ok)!important}
+html[data-sh] .pill.cancelled{background:var(--u-bad-bg)!important;color:var(--u-bad)!important}
+html[data-sh] .tag{background:var(--u-mut-bg)!important;color:var(--u-mut)!important}
+html[data-sh] .tag.urgent,html[data-sh] .tag.w2,html[data-sh] .tag.w3{background:var(--u-warn-bg)!important;color:var(--u-warn)!important}
+html[data-sh] .km-pill{background:var(--u-info-bg)!important;color:var(--u-info)!important}
+html[data-sh] .chip-link,html[data-sh] .more-btn,html[data-sh] .mine-btn{min-height:48px!important;padding:0 14px!important;border-radius:12px!important;border:1px solid var(--u-line)!important;background:var(--u-surf)!important;color:var(--u-ink)!important;font:800 15px/1.2 var(--u-font)!important;box-shadow:none!important}
+html[data-sh] .chip-link.danger{background:var(--u-bad-bg)!important;color:var(--u-bad)!important;border-color:transparent!important}
+html[data-sh] .chip-link.nav-main{background:var(--u-dark)!important;color:var(--u-on-dark)!important;border-color:var(--u-dark)!important}
+html[data-sh] .note,html[data-sh] .day-card,html[data-sh] .m3-pv{border-radius:12px!important;border:1px solid var(--u-line)!important;background:var(--u-field)!important}
+html[data-sh] .due-banner{border-radius:12px!important;border:0!important;background:var(--u-info-bg)!important;color:var(--u-info)}
+html[data-sh] .due-banner h4{color:var(--u-info);font:700 15px/1.35 var(--u-font)}
+html[data-sh] .due-row{min-height:44px}
+
+/* Segmenti (Neizpildīti · Izpildīti · Visi; Saraksts · Karte; veidi) */
+html[data-sh] .seg{background:var(--u-seg)!important;border:0!important;border-radius:12px!important;padding:4px!important;box-shadow:none!important;gap:2px}
+html[data-sh] .seg button{min-height:44px!important;border-radius:10px!important;font:600 15px/1.1 var(--u-font)!important;color:var(--u-ink-3)!important;background:none!important;box-shadow:none!important}
+html[data-sh] .seg button.on{background:var(--u-surf)!important;color:var(--u-ink)!important;font-weight:800!important;box-shadow:0 1px 2px rgba(16,32,26,.08)!important}
+html[data-sh] .seg button b{font-weight:800;opacity:.7;margin-left:4px}
+html[data-sh] .toolbar{flex-direction:column!important;align-items:stretch!important}
+html[data-sh] #filterSeg{order:-1}
+html[data-sh] #task-list.view.active{display:flex!important;flex-direction:column}
+html[data-sh] #task-list>.toolbar{order:1}html[data-sh] #listKindSeg{order:2;margin-bottom:12px}html[data-sh] #task-list>.list-tools{order:3}html[data-sh] #tasksContainer{order:4}
+html[data-sh] .search .input{min-height:52px!important;background:var(--u-surf)!important;border:1px solid var(--u-line)!important}
+
+/* Lauki */
+html[data-sh] .field{margin-bottom:16px}
+html[data-sh] .label{font:800 15px/1.3 var(--u-font)!important;color:var(--u-ink-2)!important;margin-bottom:8px}
+html[data-sh] .label .opt,html[data-sh] .label .req{font-weight:600!important}
+html[data-sh] .label .req{color:var(--u-warn)!important}
+html[data-sh] .input,html[data-sh] .select,html[data-sh] .textarea{min-height:58px!important;border-radius:12px!important;border:1px solid var(--u-line)!important;background-color:var(--u-field)!important;color:var(--u-ink)!important;font:700 17px/1.3 var(--u-font)!important;box-shadow:none!important}
+html[data-sh] .textarea{min-height:80px!important;font-weight:600!important}
+html[data-sh] .input:focus,html[data-sh] .select:focus,html[data-sh] .textarea:focus{outline:2px solid var(--u-brand)!important;outline-offset:1px;background-color:var(--u-surf)!important}
+html[data-sh] .photo-hint{font:500 14px/1.4 var(--u-font)!important;color:var(--u-ink-3)!important}
+
+/* 8.1 Jauns pieteikums: forma bez rāmja uz fona */
+html[data-sh] #taskForm.card{background:none!important;border:0!important;padding:0!important}
+html[data-sh] .ai-btn{min-height:44px;margin:0 0 16px!important;padding:12px 14px!important;border:0!important;border-radius:12px!important;background:var(--u-info-bg)!important;color:var(--u-info)!important}
+html[data-sh] .ai-btn b{font:700 15px/1.35 var(--u-font)!important}
+html[data-sh] .drop-empty{min-height:64px;border:1px solid var(--u-line)!important;border-radius:12px!important;background:var(--u-surf)!important}
+html[data-sh] .drop-empty .ic{background:var(--u-field)!important;color:var(--u-ink)!important;box-shadow:none!important;border-radius:12px!important}
+html[data-sh] .kind-grid{display:flex!important;flex-wrap:wrap;gap:8px!important}
+html[data-sh] .kind{flex:none!important;flex-direction:row!important;min-height:52px!important;padding:0 20px!important;border-radius:12px!important;border:1px solid var(--u-line)!important;background:var(--u-surf)!important;box-shadow:none!important;transform:none!important}
+html[data-sh] .kind .art,html[data-sh] .kind .tick,html[data-sh] .kind small{display:none!important}
+html[data-sh] .kind b{font:800 16px/1.1 var(--u-font)!important;color:inherit!important}
+html[data-sh] .kind.on{background-image:none!important;background:var(--u-dark)!important;color:var(--u-on-dark)!important;border-color:var(--u-dark)!important}
+html[data-sh] .bulky-line{margin-top:8px!important;border-radius:12px!important;background:var(--u-field)!important;border:0!important;color:var(--u-ink-3)}
+html[data-sh] .bag-pick{display:flex!important;gap:6px!important}
+html[data-sh] .bag-pick button{flex:1 1 0;min-width:0}
+html[data-sh] .bag-pick button.big{flex:1.5 1 0}
+html[data-sh] .near .nc{display:inline-block!important;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html[data-sh] .bag-pick button{min-height:52px!important;border-radius:12px!important;border:1px solid var(--u-line)!important;background:var(--u-surf)!important;color:var(--u-ink)!important;font:800 16px/1 var(--u-font)!important;box-shadow:none!important;transform:none!important;padding:0!important}
+html[data-sh] .bag-pick button.on{background:var(--u-dark)!important;color:var(--u-on-dark)!important;border-color:var(--u-dark)!important}
+html[data-sh] .switch-row{min-height:68px;padding:12px 16px!important;border-radius:16px!important;border:1px solid var(--u-line)!important;background:var(--u-surf)!important}
+html[data-sh] .switch-row b{font:800 16px/1.3 var(--u-font)!important}
+html[data-sh] .switch-row small{font:500 13px/1.3 var(--u-font)!important}
+html[data-sh] .sw{width:50px!important;height:30px!important;background:#cdd5d1!important}
+html[data-sh] .switch-row input:checked + .sw{background:var(--u-brand)!important}
+html[data-sh] .switch-row:has(input:checked){border-color:var(--u-line)!important;background:var(--u-surf)!important}
+html[data-sh] .sc{min-height:44px!important;border-radius:12px!important;border:1px solid var(--u-line)!important;background:var(--u-surf)!important;font:700 15px/1.2 var(--u-font)!important}
+html[data-sh] .sc.on{background:var(--u-dark)!important;color:var(--u-on-dark)!important}
+
+/* Galvenā poga — zaļa, 60 px, apakšā */
+html[data-sh] .btn{min-height:60px!important;border-radius:12px!important;font:800 18px/1.2 var(--u-font)!important;box-shadow:none!important;gap:10px!important;transform:none!important}
+html[data-sh] .btn-primary{background:var(--u-brand)!important;background-image:none!important;color:#fff!important;border:0!important}
+html[data-sh] .btn-ghost{background:var(--u-surf)!important;color:var(--u-ink)!important;border:1px solid var(--u-line)!important}
+html[data-sh] .btn svg,html[data-sh] .u-btn svg{width:22px;height:22px;flex:none}
+html[data-sh] #submitBtn{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:5;box-shadow:0 -14px 18px -4px var(--u-bg)!important}
+html[data-sh] .v2-foot{position:sticky;bottom:0;z-index:5;padding:12px 0 calc(8px + env(safe-area-inset-bottom,0px));margin-top:8px;background:linear-gradient(transparent,var(--u-bg) 30%)}
+html[data-sh] a.u-btn{text-decoration:none}
+
+/* 8.4 Izvedējs / 8.6 Apstiprināt izpildi */
+html[data-sh] .carrier-bar{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:10px!important;margin-bottom:10px}
+html[data-sh] .carrier-bar>*{width:100%;max-width:none!important}
+html[data-sh] .carrier-bar #sortBar{display:block!important}html[data-sh] .sort-seg{width:100%;display:flex!important}
+html[data-sh] .sort-seg button{flex:1 1 auto!important;padding:0 6px!important;gap:5px}
+html[data-sh][data-theme=dark] .u-switch input,html[data-sh][data-theme=dark] .sw{background:#3a4642!important}
+html[data-sh][data-theme=dark] .u-switch input:checked,html[data-sh][data-theme=dark] .switch-row input:checked + .sw{background:var(--u-brand)!important}
+@media (max-width:420px){html[data-sh] .tabs{gap:16px}}
+html[data-sh] .sort-seg button span{display:inline!important}
+@media (max-width:520px){html[data-sh] .sort-seg button svg{display:none!important}html[data-sh] .sort-seg button{font-size:14px!important;padding:0 2px!important;flex:1 1 auto!important}}
+html[data-sh] .task{content-visibility:visible!important}
+html[data-sh] .complete{background:none!important;border-top:1px solid var(--u-line)!important}
+html[data-sh] #carrierContainer details.complete summary{margin:12px 16px;min-height:60px!important;justify-content:center;border-radius:12px;background:var(--u-brand);color:#fff!important;font:800 18px/1.2 var(--u-font)}
+html[data-sh] #carrierContainer details.complete[open] summary{background:var(--u-seg);color:var(--u-ink)!important}
+html[data-sh] .complete summary .chev{margin-left:4px!important}
+html[data-sh] .complete .body{padding:4px 16px 16px!important}
+html[data-sh] .ph2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+html[data-sh] .drop.tile .drop-empty{flex-direction:column;justify-content:center;text-align:center;gap:8px;min-height:108px;padding:10px;border:0!important;color:#fff;background:linear-gradient(135deg,#c9d6cf,#9fb3a8)!important}
+html[data-sh] .drop.tile.tile-c .drop-empty{background:linear-gradient(135deg,#c8d3e0,#93a3bb)!important}
+html[data-sh] .drop.tile .drop-empty .ic{background:none!important;color:#fff!important;width:auto;height:auto}
+html[data-sh] .drop.tile .drop-empty .ic svg{width:26px;height:26px}
+html[data-sh] .drop.tile .drop-empty b{font:800 15px/1.2 var(--u-font)!important;color:#fff}
+html[data-sh] .drop.tile .drop-empty small{color:#fff!important;font-weight:700}
+html[data-sh] .drop.tile.some .drop-empty{min-height:52px}
+html[data-sh] .drop.tile .thumbs{margin:0 0 8px!important;grid-template-columns:repeat(auto-fill,minmax(56px,1fr))!important}
+html[data-sh] .drop.tile.dz-need .drop-empty{outline:3px solid var(--u-bad);outline-offset:2px}
+html[data-sh] .u-step.bag-step .input{flex:1;min-width:0;text-align:center;font:800 30px/1 var(--u-font)!important;background:none!important;border-color:transparent!important}
+html[data-sh] .coef2{margin-top:10px}
+html[data-sh] .coef2 .u-switch b{font-size:16px}
+html[data-sh] #carrierContainer:has(details.complete[open]) .v2-foot{display:none}
+html[data-sh] .comp-btns{display:flex;flex-direction:column;gap:10px}
+html[data-sh] .comp-btns .u-btn svg{width:22px;height:22px}
+/* 8.7 Nevarēja izvest: iemesli kā izvēles pogas */
+html[data-sh] .reasons{flex-direction:row!important;flex-wrap:wrap}
+html[data-sh] .reasons label{position:relative;min-height:52px;padding:0 16px!important;border-radius:12px!important;border:1px solid var(--u-line)!important;background:var(--u-surf)!important;font:800 16px/1.1 var(--u-font)!important}
+html[data-sh] .reasons input{position:absolute;opacity:0;pointer-events:none}
+html[data-sh] .reasons label:has(input:checked){background:var(--u-dark)!important;color:var(--u-on-dark)!important;border-color:var(--u-dark)!important}
+html[data-sh] .reasons label:has(input:focus-visible){outline:2px solid var(--u-brand)}
+html[data-sh] .dlg-box,html[data-sh] .help-box,html[data-sh] .photo-box{border-radius:16px!important;background:var(--u-surf)!important}
+html[data-sh] .lock{border-radius:16px!important}
+
+/* 8.8 Statistika */
+html[data-sh] .stats{grid-template-columns:1fr 1fr!important;gap:10px!important}
+@media (min-width:900px){html[data-sh] .stats{grid-template-columns:repeat(4,1fr)!important}}
+html[data-sh] .stat{padding:14px 16px!important}
+html[data-sh] .stat .badge{display:none!important}
+html[data-sh] .stat .k{font:700 13px/1.3 var(--u-font)!important;color:var(--u-ink-3)!important;text-transform:none!important}
+html[data-sh] .stat .v{font:800 28px/1.1 var(--u-font)!important}
+html[data-sh] .section-card h4{font:800 15px/1.3 var(--u-font)!important}
+html[data-sh] .ycol .bar.solid,html[data-sh] .ycol .bar:not(.stack){background:#c8d3cd!important;box-shadow:none!important}
+html[data-sh] .ycol.sel .bar,html[data-sh] .ycol.now .bar:not(.stack){background:var(--u-brand)!important}
+html[data-sh] .kstat{border-radius:16px!important}
+html[data-sh] .export-row{display:grid!important;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+html[data-sh] .export-btn{min-height:60px!important;margin:0!important;border-radius:12px!important;border:1px solid var(--u-line)!important;background:var(--u-surf)!important;color:var(--u-ink)!important;font:800 17px/1.2 var(--u-font)!important;box-shadow:none!important}
+html[data-sh] .export-btn small{display:block;font-weight:600;font-size:12px}
+html[data-sh] .copyright{font:600 12px/1.4 var(--u-font)!important;color:var(--u-ink-3)!important;margin:24px 0 8px!important}
+@media (max-width:640px){html[data-sh] .toasts{bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}}
+</style>
 <style>/* ===== Pievienot sākuma ekrānam (kā Aizvietošanā) ===== */
     .a2hs{position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom, 0px) + 14px);z-index:10;max-width:460px;margin:0 auto;padding:14px 14px 12px;
       border-radius:14px;background:#fff;color:#14201d;border:1px solid rgba(15,107,92,.18);box-shadow:0 18px 40px -14px rgba(0,0,0,.45);

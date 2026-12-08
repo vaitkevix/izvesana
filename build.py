@@ -12,7 +12,7 @@ head = '''
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Izvešana">
-  <meta name="author" content="VAITKEVIX, SIA">
+  <meta name="author" content="VAITKEVIX">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
   <link rel="apple-touch-icon" href="icon.png">
@@ -169,9 +169,9 @@ app = open('index.html', encoding='utf-8').read().replace('</body>', shx + '</bo
 open('index.html', 'w', encoding='utf-8').write(app)
 print('SHX', ver)
 
-# SH kopīgā tēma (sh-theme.css) — vienots izskats ar SH portālu
+# SH tēma: tikai data-sh / data-theme (gaišs/tumšs no portāla). Izskats = sh-ui.css (Portāls v2) + <style id="v2"> Index.html beigās; vecā sh-theme.css vairs netiek ielādēta
 import re as _re
 _s = open('index.html', encoding='utf-8').read()
 _s = _re.sub(r'\n?<!--SH-THEME-->.*?<!--/SH-THEME-->', '', _s, flags=_re.S)
-_s = _s.replace('</head>', '\n<!--SH-THEME--><link rel="stylesheet" href="sh-theme.css?v=4"><script>/*SH tēma: kopīga ar portālu (sh_theme), mainās uzreiz*/(function(d){d.setAttribute("data-sh","izv");function a(t){d.setAttribute("data-theme",t==="dark"?"dark":"light")}try{a(localStorage.getItem("sh_theme"))}catch(e){}addEventListener("storage",function(e){if(e.key==="sh_theme")a(e.newValue)});addEventListener("message",function(e){var m=e.data;if(e.origin===location.origin&&m&&m.sh==="theme")a(m.t)})})(document.documentElement)</script><!--/SH-THEME-->\n</head>', 1)
+_s = _s.replace('</head>', '\n<!--SH-THEME--><script>/*SH tēma: kopīga ar portālu (sh_theme), mainās uzreiz*/(function(d){d.setAttribute("data-sh","izv");function a(t){d.setAttribute("data-theme",t==="dark"?"dark":"light")}try{a(localStorage.getItem("sh_theme"))}catch(e){}addEventListener("storage",function(e){if(e.key==="sh_theme")a(e.newValue)});addEventListener("message",function(e){var m=e.data;if(e.origin===location.origin&&m&&m.sh==="theme")a(m.t)})})(document.documentElement)</script><!--/SH-THEME-->\n</head>', 1)
 open('index.html', 'w', encoding='utf-8').write(_s)
