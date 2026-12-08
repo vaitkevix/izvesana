@@ -2267,10 +2267,16 @@
 
   window.onload = function(){
     document.getElementById('dz-new').innerHTML = dropzone('new');
-    try { state.pin = sessionStorage.getItem('carrierPin') || ''; } catch(e){}
-    try { if (!state.pin) state.pin = localStorage.getItem('carrierPin') || ''; } catch(e){}
+    const guest = isGuest();
+    if (guest){   // viesis: bez «Jauns» un «Izvedējs», atveras «Pieteikumi»
+      document.body.classList.add('sh-guest');
+      ['new-task','carrier'].forEach(k => { const tb = document.querySelector('.tab[data-tab="' + k + '"]'); if (tb) tb.style.display = 'none'; });
+      const ll = state.lastLoad; state.lastLoad = Date.now(); switchTab('task-list'); state.lastLoad = ll;
+    }
+    if (!guest) try { state.pin = sessionStorage.getItem('carrierPin') || ''; } catch(e){}
+    if (!guest) try { if (!state.pin) state.pin = localStorage.getItem('carrierPin') || ''; } catch(e){}
     state.unlocked = !!state.pin;
-    if (!state.pin) try {   // ienācis portālā (izvedēja SIA vai administrators) → parole nav jāievada
+    if (!state.pin && !guest) try {   // ienācis portālā (izvedēja SIA vai administrators) → parole nav jāievada
       if (portalT()){ const tb = document.querySelector('.tab[data-tab="carrier"]'); if (tb) tb.style.display = 'none'; }   // portāla cilvēkam bez izvedēja tiesībām cilne nav vajadzīga
       google.script.run.withSuccessHandler(r => {
         if (r && r.name){ state.siaMode = !!r.sia; }   // SIA (vai tās darbinieks) — pogas «Pieņemu / Nevaru»
@@ -3307,7 +3313,7 @@
         ? emptyState(IC.inbox, 'Nav atceltu pieteikumu', 'Šeit parādīsies pieteikumi, kas ir atcelti.')
         : state.tasks.length
         ? emptyState(IC.inbox, 'Nekas netika atrasts', 'Pamēģiniet citu filtru vai meklēšanas vārdu.')
-        : emptyState(IC.leafBig, 'Vēl nav pieteikumu', 'Izveidojiet pirmo pieteikumu cilnē “Jauns”.');
+        : emptyState(IC.leafBig, 'Vēl nav pieteikumu', isGuest() ? '' : 'Izveidojiet pirmo pieteikumu cilnē “Jauns”.');
       return;
     }
 
@@ -3341,7 +3347,7 @@
         <div class="links">
           <a class="chip-link map" href="${mapsUrl(t.address)}" target="_blank">${IC.pin} Kartē</a>
           ${photoChip(t.photoBefore, 'Bilde pirms', t.id, 'before')}
-          ${isCancelled(t)
+          ${isGuest() ? '' : isCancelled(t)
             ? `<button type="button" class="chip-link ghost" data-id="${esc(t.id)}" onclick="setCancelled(this.dataset.id, false)">${IC.undo} Atjaunot</button>`
             : !isDone(t) ? `<button type="button" class="chip-link ghost" data-id="${esc(t.id)}" onclick="editTask(this.dataset.id)">${IC.edit} Labot</button>
                <button type="button" class="chip-link danger" data-id="${esc(t.id)}" onclick="cancelTaskAsk(this.dataset.id)">${IC.x} Atcelt</button>` : ''}
@@ -4141,6 +4147,7 @@
     return u;
   }
   function portalT(){ try { return localStorage.getItem('sh_t') || ''; } catch(e){ return ''; } }
+  function isGuest(){ try { return localStorage.getItem('sh_guest') === '1' && !portalT(); } catch(e){ return false; } }   // pārvaldnieka skatīšanās režīms — tikai skatīties
   function carrierName(){ const p = String(state.pin || ''), i = p.indexOf('\n'); return i > 0 ? p.slice(0, i) : ''; }
   function checkCarrierPin(){
     const inp = document.getElementById('carrierPinInput'), uIn = document.getElementById('carrierUser');
