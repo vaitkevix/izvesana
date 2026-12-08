@@ -1,5 +1,5 @@
 # Saliek index.html no Apps Script Index.html (lietotne) + ātrā savienojuma (Cloudflare) + sākuma ekrāna piedāvājuma.
-# Palaid: python3 build.py   © VAITKEVIX, SIA
+# Palaid: python3 build.py   © VAITKEVIX
 import re
 app = open('apps-script/Index.html', encoding='utf-8').read()
 old = open('apps-script/wrapper-old.html', encoding='utf-8').read()
@@ -19,7 +19,7 @@ head = '''
   <link rel="manifest" href="manifest.json">
   <link rel="preconnect" href="https://vaitkevix.cloud/sh/api">
   <script>
-  /* Ātrā versija: google.script.run → Cloudflare (dati Cloudflare D1, bez Google). © VAITKEVIX, SIA */
+  /* Ātrā versija: google.script.run → Cloudflare (dati Cloudflare D1, bez Google). © VAITKEVIX */
   (function () {
     var API = '%s';
     function call(fn, args, ok, fail, uo) {

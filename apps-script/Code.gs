@@ -1,6 +1,6 @@
 // ================================================================
 //  IZVEŠANAS PIETEIKUMI — servera kods (Code.gs)
-//  © VAITKEVIX, SIA. Visas tiesības aizsargātas.
+//  © VAITKEVIX. Visas tiesības aizsargātas.
 // ================================================================
 
 // IZVEDĒJU PAROLES — lapā "SIA", kolonnā "Parole" (katram SIA sava).
@@ -30,7 +30,7 @@ const PROBLEM_REASONS = ['Nav piekļuves', 'Maisi / atkritumi nav atrasti', 'Par
 
 function doGet() {
   // Vecā saite slēgta: lietotne darbojas tikai portālā. HtmlService netiek lietots — tātad nav arī google.script.run.
-  return ContentService.createTextOutput('SH | Izvešana — lietotne pārcelta: https://vaitkevix.cloud/sh/#izv · © VAITKEVIX, SIA');
+  return ContentService.createTextOutput('SH | Izvešana — lietotne pārcelta: https://vaitkevix.cloud/sh/#izv · © VAITKEVIX');
 }
 
 function getInitialData() {
@@ -571,7 +571,7 @@ function reportData_(year, month) {
 }
 
 // PDF atskaite — SH eksportu stils (sh-theme/eksports.md): galvene ar SH logo, virsraksta josla sand krāsā,
-// kartītes #f3f5f4, tabulas ar tumšu galveni, kājene. Izkārtojums ar tabulām (Google PDF pārveidotājam). © VAITKEVIX, SIA
+// kartītes #f3f5f4, tabulas ar tumšu galveni, kājene. Izkārtojums ar tabulām (Google PDF pārveidotājam). © VAITKEVIX
 function reportHtml_(rep) {
   const period = rep.month >= 0 ? MONTH_NAMES_[rep.month].charAt(0).toUpperCase() + MONTH_NAMES_[rep.month].slice(1) + ' ' + rep.year : rep.year + '. gads';
   const KEYS = ['bags', 'branches', 'bio', 'bulky'];
@@ -781,7 +781,7 @@ function reportHtml_(rep) {
       '.ph a{color:' + GOOD + ';font-weight:700;text-decoration:none}' +
       '</style></head><body>' + inner +
       '<table class="foot"><tr><td>SELECTUM HOME · vaitkevix.cloud/sh · Izvešanas atskaite · sagatavots ' + Utilities.formatDate(now, tz, 'dd.MM.yyyy HH:mm') + '</td>' +
-      '<td class="fr">© VAITKEVIX, SIA</td></tr></table>' +
+      '<td class="fr">© VAITKEVIX</td></tr></table>' +
       '</body></html>';
   }
 }
@@ -850,7 +850,7 @@ const BACKUP_FOLDER = 'Izvešanas pieteikumi — rezerves kopijas';
 const BACKUP_KEEP = 12;
 
 function backupWeekly() {
-  return;   // 2026-11-22: sistēma strādā tikai Cloudflare — Google trigeris vairs neko nedara. © VAITKEVIX, SIA
+  return;   // 2026-11-22: sistēma strādā tikai Cloudflare — Google trigeris vairs neko nedara. © VAITKEVIX
   const ss = SS_();
   const it = DriveApp.getFoldersByName(BACKUP_FOLDER);
   const folder = it.hasNext() ? it.next() : DriveApp.createFolder(BACKUP_FOLDER);
@@ -1064,7 +1064,7 @@ function aiTest() {
 }
 
 // ================================================================
-//  ĀTRĀ VERSIJA (Cloudflare) — tilts. © VAITKEVIX, SIA
+//  ĀTRĀ VERSIJA (Cloudflare) — tilts. © VAITKEVIX
 //  Lietotne (GitHub) → Cloudflare Worker → šeit. Google tabula paliek galvenā.
 //  Script properties: BRIDGE_KEY (tā pati atslēga, kas Cloudflare).
 // ================================================================
@@ -1091,7 +1091,7 @@ function doPost(e) {
 }
 
 // ================================================================
-//  PIESLĒGŠANĀS AR PAROLI (pasūtītāji un izvedēji/kurjeri). © VAITKEVIX, SIA
+//  PIESLĒGŠANĀS AR PAROLI (pasūtītāji un izvedēji/kurjeri). © VAITKEVIX
 //  Paroles glabājas kolonnā "Parole" attiecīgajā lapā.
 // ================================================================
 function pwCol_(sh, create) {
@@ -1135,7 +1135,7 @@ function fillPw_(sheetName, digits) {
 function aizpilditPasutitajuParoles() { return fillPw_('Cilveki', 6); }
 
 // ================================================================
-//  PAMATDATI no SH portāla (adreses, cilvēki, uzņēmumi, saraksti). © VAITKEVIX, SIA
+//  PAMATDATI no SH portāla (adreses, cilvēki, uzņēmumi, saraksti). © VAITKEVIX
 //  Portāls ir galvenais; šīs lapas tiek atjaunotas automātiski, lai lietotne strādā kā līdz šim.
 // ================================================================
 function sheetRaw_(name) {
@@ -1162,7 +1162,7 @@ function listCol1_(sh) {
 function setList_(name, spec) {
   // Portāla saraksts → lapa. NEKAD netīra lapu: atjauno rindas pēc atslēgas (1. kolonna), jaunās pievieno beigās.
   // Rindas, kuru portālā vairs nav, paliek (atzīme «Portālā: nē»); tām notīra tikai paroli/PIN, lai piekļuve beidzas.
-  // Tukša vērtība no portāla nepārraksta esošo. Aizsardzība: tukšs vai > 50 % sarucis saraksts → atteikums.  © VAITKEVIX, SIA
+  // Tukša vērtība no portāla nepārraksta esošo. Aizsardzība: tukšs vai > 50 % sarucis saraksts → atteikums.  © VAITKEVIX
   const ss = SS_();
   const sh = ss.getSheetByName(name) || ss.insertSheet(name);
   const cols = spec.cols || [], rows = (spec.rows || []).filter(r => r && String(r[0] == null ? '' : r[0]).trim());
@@ -1202,7 +1202,7 @@ function setList_(name, spec) {
 
 
 // ================================================================
-//  VIENA TABULA «SH | Dati» — visas lietotnes, lapas pa sfērām. © VAITKEVIX, SIA
+//  VIENA TABULA «SH | Dati» — visas lietotnes, lapas pa sfērām. © VAITKEVIX
 //  Script property DATA_SS = galvenās tabulas ID. Ja nav — strādā ar savu tabulu (kā agrāk).
 // ================================================================
 const DATA_TARGET_ = '1mEKmDB9H1R9Vnp6if_CCq0_EtHE9gCuCZATScNd4B8w';
@@ -1246,7 +1246,7 @@ function parceltUzVienuTabulu() {
 /** Ja vajag atgriezt: lietotne atkal strādās ar savu veco tabulu */
 function atgrieztVecoTabulu() { PropertiesService.getScriptProperties().deleteProperty('DATA_SS'); }
 
-/** Inventārs: lapas, izmēri, formulas ar atsaucēm uz citām lapām (pārcelšanai uz vienu tabulu). © VAITKEVIX, SIA */
+/** Inventārs: lapas, izmēri, formulas ar atsaucēm uz citām lapām (pārcelšanai uz vienu tabulu). © VAITKEVIX */
 function lapuInventars() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const out = ss.getSheets().map(sh => {

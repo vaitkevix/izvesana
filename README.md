@@ -5,4 +5,4 @@ Ietvara lapa, kas atver Apps Script lietotni "Izvešanas pieteikumi" pa visu tel
 
 Dati un loģika atrodas Google Apps Script / Google Sheets — šī lapa tikai ielādē lietotni.
 
-© VAITKEVIX, SIA. Visas tiesības aizsargātas.
+© VAITKEVIX. Visas tiesības aizsargātas.

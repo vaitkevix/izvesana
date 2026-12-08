@@ -3,7 +3,7 @@
 <head>
   <base target="_top">
   <meta charset="utf-8">
-<script>/*SH viena saite: lietotne strādā tikai portālā vaitkevix.cloud/sh. © VAITKEVIX, SIA*/(function(){try{if(window.top!==window)return}catch(e){return}var h=location.hash.slice(1);location.replace('https://vaitkevix.cloud/sh/#izv'+(h?'/'+h:''))})()</script>
+<script>/*SH viena saite: lietotne strādā tikai portālā vaitkevix.cloud/sh. © VAITKEVIX*/(function(){try{if(window.top!==window)return}catch(e){return}var h=location.hash.slice(1);location.replace('https://vaitkevix.cloud/sh/#izv'+(h?'/'+h:''))})()</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Izvešanas pieteikumi</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1144,7 +1144,7 @@
     /* ================================================================
        SH VIENOTAIS STILS — kopīgs visām SH lietotnēm (Aizvietošana, Izvešana,
        Kaisāmmateriāls, Personāls, Budžets). Mierīgs pelēks fons, viens zaļais
-       akcents, krāsa tikai tur, kur tā kaut ko nozīmē. © VAITKEVIX, SIA
+       akcents, krāsa tikai tur, kur tā kaut ko nozīmē. © VAITKEVIX
        ================================================================ */
     :root{
       --bg:#f3f4f3; --bg-blob-1:transparent; --bg-blob-2:transparent; --bg-blob-3:transparent;
@@ -1728,7 +1728,7 @@
         <button type="button" class="btn btn-primary btn-block" style="margin-top:12px" onclick="a2hsAsk()">Pievienot sākuma ekrānam</button>
       </div>
 
-      <p class="help-foot">© VAITKEVIX, SIA. Visas tiesības aizsargātas.</p>
+      <p class="help-foot">© VAITKEVIX. Visas tiesības aizsargātas.</p>
     </div>
   </div>
 </div>
@@ -2716,7 +2716,7 @@
       .withFailureHandler(err => { setBusy(btn, false, 'Saglabāt'); toast('Kļūda: ' + err.message, 'err'); })
       .updateTask(data);
   }
-  /* Papildu bildes pēc izvešanas (izpildītam pieteikumam). © VAITKEVIX, SIA */
+  /* Papildu bildes pēc izvešanas (izpildītam pieteikumam). © VAITKEVIX */
   function addAfterPhotos(id){
     const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.multiple = true;
     inp.onchange = () => uploadAfter(id, [...inp.files]);
@@ -2737,7 +2737,7 @@
           .addPhotos({ id, photos: list, pin: state.pin });
       });
   }
-  /* Bilžu ievilkšana ar peli: uz bilžu lauku (.drop) vai uz izpildīta pieteikuma (data-drop-id). © VAITKEVIX, SIA */
+  /* Bilžu ievilkšana ar peli: uz bilžu lauku (.drop) vai uz izpildīta pieteikuma (data-drop-id). © VAITKEVIX */
   (function(){
     const hasFiles = e => e.dataTransfer && [...(e.dataTransfer.types || [])].indexOf('Files') >= 0;
     const target = e => e.target.closest && e.target.closest('.drop, [data-drop-id]');
@@ -3416,7 +3416,7 @@
       ${list.length > 15 ? `<div class="od-more">un vēl ${list.length - 15}…</div>` : ''}
     </div>` + probHtml;
   }
-  /* ---- Salīdzinājums ar iepriekšējo gadu (izv_hist: 2025 — ECO Mineral, m³ un reizes). © VAITKEVIX, SIA ---- */
+  /* ---- Salīdzinājums ar iepriekšējo gadu (izv_hist: 2025 — ECO Mineral, m³ un reizes). © VAITKEVIX ---- */
   function addrKey(s){ return String(s || '').replace(/^.*\|\s*/, '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
     .replace(/\b(iela|gatve|bulvaris|prospekts|dambis)\b/g, '').replace(/[^a-z0-9]/g, ''); }
   const SHOW_HIST = false;   // 2025 salīdzinājums paslēpts (D1 izv_hist paliek); true = rādīt
@@ -3682,7 +3682,7 @@
 
 
 
-  // ---------------- Excel (.xlsx) — SH eksportu stils (sh-theme/eksports.md). © VAITKEVIX, SIA
+  // ---------------- Excel (.xlsx) — SH eksportu stils (sh-theme/eksports.md). © VAITKEVIX
   // ExcelJS ielādē tikai eksportējot.
   let excelJsP = null;
   function loadExcelJS(){
@@ -3698,7 +3698,7 @@
     });
   }
 
-  // Bilžu sīktēli eksportiem (pārlūkā samazina, lai Excel/PDF nav milzīgs). © VAITKEVIX, SIA
+  // Bilžu sīktēli eksportiem (pārlūkā samazina, lai Excel/PDF nav milzīgs). © VAITKEVIX
   const TH_ = {};
   const urlsOf = s => String(s || '').split(/\s+/).filter(u => /^https?:/.test(u));
   function thumb(url, w){ w = w || 320; const k = url + '|' + w;
@@ -3723,7 +3723,7 @@
     const FMT = { int:'#,##0', m3:'#,##0.0#;-#,##0.0#;"–"', eur:'#,##0.00 "€";-#,##0.00 "€";"–"', date:'dd.mm.yyyy', datetime:'dd.mm.yyyy hh:mm', text:'@' };
     const wb = new ExcelJS.Workbook();
     wb.creator = 'VAITKEVIX, SIA'; wb.company = 'SELECTUM HOME'; wb.title = docTitle;
-    wb.description = '© VAITKEVIX, SIA'; wb.created = new Date();
+    wb.description = '© VAITKEVIX'; wb.created = new Date();
     const solid = argb => ({ type:'pattern', pattern:'solid', fgColor:{ argb } });
     const today = new Date(), dd = n => String(n).padStart(2, '0');
     const stamp = dd(today.getDate()) + '.' + dd(today.getMonth() + 1) + '.' + today.getFullYear();
@@ -3734,7 +3734,7 @@
         views:[{ state:'frozen', ySplit:HR, showGridLines:false }],
         pageSetup:{ paperSize:9, orientation: n > 9 ? 'landscape' : 'portrait', fitToPage:true, fitToWidth:1, fitToHeight:0,
           margins:{ left:.5, right:.5, top:.55, bottom:.6, header:.3, footer:.3 } },
-        headerFooter:{ oddFooter:'&L&"Calibri"&8&K6D7672SELECTUM HOME · © VAITKEVIX, SIA&R&"Calibri"&8&K6D7672&P / &N' }
+        headerFooter:{ oddFooter:'&L&"Calibri"&8&K6D7672SELECTUM HOME · © VAITKEVIX&R&"Calibri"&8&K6D7672&P / &N' }
       });
       ws.pageSetup.printTitlesRow = HR + ':' + HR;
 
@@ -3796,7 +3796,7 @@
         });
       }
       ws.addRow([]);
-      const cr = ws.addRow(['SELECTUM HOME · vaitkevix.cloud/sh · © VAITKEVIX, SIA']);
+      const cr = ws.addRow(['SELECTUM HOME · vaitkevix.cloud/sh · © VAITKEVIX']);
       cr.getCell(1).font = { name:'Calibri', size:9, color:{ argb:MUTED } };
 
       // kolonnu platums pēc satura
@@ -3821,7 +3821,7 @@
     return m ? new Date(Date.UTC(+m[3], +m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0))) : (s || '');
   }
 
-  // Cenas (agrāk formulas tabulā «Izvešana · Pieteikumi» M–P): izmaksas 13,5 €/m³, cena 15 €/m³ bez PVN, PVN 21 %. © VAITKEVIX, SIA
+  // Cenas (agrāk formulas tabulā «Izvešana · Pieteikumi» M–P): izmaksas 13,5 €/m³, cena 15 €/m³ bez PVN, PVN 21 %. © VAITKEVIX
   const IZV_RATES = { cost: 13.5, price: 15, vat: 0.21 };
   async function exportExcel(){
     if (!state.loaded) return toast('Dati vēl lādējas, uzgaidiet', 'err');
@@ -3920,7 +3920,7 @@
       .reportPdf(Y, M === 'all' ? -1 : +M);
   }
 
-  // Atskaite (HTML no Cloudflare) → pārlūka drukas logs, kur var «Saglabāt kā PDF». © VAITKEVIX, SIA
+  // Atskaite (HTML no Cloudflare) → pārlūka drukas logs, kur var «Saglabāt kā PDF». © VAITKEVIX
   function printHtml(html){
     const old = document.getElementById('printFrame'); if (old) old.remove();
     const f = document.createElement('iframe'); f.id = 'printFrame';
