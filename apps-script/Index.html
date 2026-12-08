@@ -1618,6 +1618,7 @@
       </button>
     </div>
   </section>
+  <button type="button" class="v2-help" onclick="openHelp()">Pamācība</button>
   <footer class="copyright"><span id="copyYear" hidden></span>© VAITKEVIX</footer>
 </main>
 </div>
@@ -1812,7 +1813,7 @@
     'Izvestais apjoms pa mēnešiem un adresēm, pēc pieteikuma datuma': ['Вывезенный объём по месяцам и адресам, по дате заявки', 'Collected amount by month and address, by request date'],
     'Eksportēt Excel': ['Экспорт в Excel', 'Export Excel'], 'Atskaite PDF': ['Отчёт PDF', 'PDF report'], 'Pa adresēm': ['По адресам', 'By address'],
     'Sakārtots pēc izvestajiem m³. Vairāk izvests — augstāk.': ['Сортировка по вывезенным м³. Больше вывезено — выше.', 'Sorted by collected m³. More collected — higher up.'],
-    'Kā lietot?': ['Как пользоваться?', 'How to use?'],
+    'Pamācība': ['Инструкция', 'Guide'], 'Kā lietot?': ['Как пользоваться?', 'How to use?'],
     'Gaišais / tumšais režīms': ['Светлая / тёмная тема', 'Light / dark mode'], 'Atjaunot': ['Обновить', 'Refresh'], 'Lādē adreses…': ['Загрузка адресов…', 'Loading addresses…'], 'Notīrīt adresi': ['Очистить адрес', 'Clear address'],
     'Ko jāizved': ['Что вывезти', 'What to collect'], 'Piem., pie vārtiem, zvanīt pirms ierašanās…': ['Напр., у ворот, позвонить перед приездом…', 'E.g. at the gate, call before arriving…'],
     'Adrese, pasūtītājs vai ID': ['Адрес, заказчик или ID', 'Address, requester or ID'], 'Meklēt adresi…': ['Искать адрес…', 'Search address…'], 'Atvērt jaunā cilnē': ['Открыть в новой вкладке', 'Open in a new tab'],
@@ -2312,6 +2313,7 @@
   }
   function dlgClose(v){
     document.getElementById('dlg').hidden = true;
+    document.getElementById('dlg').classList.remove('full');
     document.getElementById('dlgBox').innerHTML = '';
     document.body.style.overflow = '';
     if (dlgResolve){ const r = dlgResolve; dlgResolve = null; r(v); }
@@ -2401,6 +2403,9 @@
     document.getElementById('copyYear').textContent = new Date().getFullYear();
     boot();
     if (window.SHI) SHI.on(langChanged);
+    /* Atjaunošana bez pogas: atgriežoties lietotnē un ik 2 min, kamēr redzama */
+    const fresh = () => { if (document.visibilityState === 'visible' && state.loaded && !state.loading && Date.now() - (state.lastLoad || 0) > 20000) loadTasks(); };
+    document.addEventListener('visibilitychange', fresh); window.addEventListener('focus', fresh); setInterval(fresh, 120000);
   };
   /* Valoda nomainīta (portāls / cita cilne) — pārzīmē redzamo bez pārlādes */
   function langChanged(){
@@ -3195,6 +3200,7 @@
   }
   function setCarrierSort(s){
     state.carrierSort = s;
+    if (s !== 'map') state.listSort = s;
     saveGeo();
     if (s !== 'new' && !state.geo.here) askLocation(true);
     renderCarrierList();
@@ -3213,14 +3219,14 @@
       else if (G.status === 'denied') msg = `${IC.alert} ${L3('Atrašanās vietai nav atļaujas — atļauj to pārlūka iestatījumos', 'Нет доступа к местоположению — разрешите в настройках браузера', 'No location permission — allow it in browser settings')} <button type="button" class="link-btn" onclick="askLocation(true)">${L3('Mēģināt vēlreiz', 'Попробовать снова', 'Try again')}</button>`;
       else msg = `${IC.alert} ${L3('Atrašanās vietu neizdevās noteikt', 'Не удалось определить местоположение', 'Could not find your location')} <button type="button" class="link-btn" onclick="askLocation(true)">${L3('Mēģināt vēlreiz', 'Попробовать снова', 'Try again')}</button>`;
     }
-    const sN = L3('Tuvākās', 'Ближние', 'Nearest'), sJ = L3('Jaunākās', 'Новые', 'Newest'), sM = L3('Maršruts', 'Маршрут', 'Route'), sK = L3('Karte', 'Карта', 'Map');
+    const sN = L3('Tuvākās', 'Ближние', 'Nearest'), sJ = L3('Jaunākās', 'Новые', 'Newest'), sM = L3('Maršruts', 'Маршрут', 'Route');
     bar.innerHTML = `<div class="seg sort-seg">
-        <button type="button" class="${mode === 'near' ? 'on' : ''}" title="${sN}" aria-label="${sN}" onclick="setCarrierSort('near')">${IC.pin} <span>${sN}</span></button>
-        <button type="button" class="${mode === 'new' ? 'on' : ''}" title="${sJ}" aria-label="${sJ}" onclick="setCarrierSort('new')">${IC.clockSm} <span>${sJ}</span></button>
-        <button type="button" class="${mode === 'route' ? 'on' : ''}" title="${sM}" aria-label="${sM}" onclick="state.routeI=0;setCarrierSort('route')">${IC.truck} <span>${sM}</span></button>
-        <button type="button" class="${mode === 'map' ? 'on' : ''}" title="${sK}" aria-label="${sK}" onclick="setCarrierSort('map')">${IC.mapIc} <span>${sK}</span></button>
+        <button type="button" class="${mode !== 'map' ? 'on' : ''}" onclick="setCarrierSort(state.listSort || 'near')">${L3('Saraksts', 'Список', 'List')}</button>
+        <button type="button" class="${mode === 'map' ? 'on' : ''}" onclick="setCarrierSort('map')">${L3('Karte', 'Карта', 'Map')}</button>
       </div>`;
-    if (info) info.innerHTML = msg ? `<div class="sort-info">${msg}</div>` : '';
+    const sel = mode === 'map' ? '' : `<label class="v2-sortsel"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/></svg><span class="sr">${L3('Kārtot', 'Сортировка', 'Sort')}</span>
+        <select aria-label="${L3('Kārtot', 'Сортировка', 'Sort')}" onchange="state.routeI=0;setCarrierSort(this.value)">${[['near', sN], ['new', sJ], ['route', sM]].map(o => `<option value="${o[0]}" ${mode === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></label>`;
+    if (info) info.innerHTML = (sel || msg) ? `<div class="sort-info">${sel}${msg ? '<span class="msg">' + msg + '</span>' : ''}</div>` : '';
     showMap(mode === 'map');
   }
 
@@ -3783,7 +3789,21 @@
         <td>${MONTHS[i][0].toUpperCase() + MONTHS[i].slice(1)}</td><td>${o.n}</td><td>${o.done}</td>${showBags ? `<td>${fmt(o.bags)}</td>` : ''}${SK === 'all' ? `<td>${o.br}</td><td>${o.bio}</td>${hasBulky ? '<td>' + o.bk + '</td>' : ''}` : ''}<td class="m3">${fmt(o.m3, 1)}</td></tr>`;
     }).join('');
 
-    top.innerHTML = overdueCard() + aiStatsCard(periodName) + `
+    const hrsV = inPeriod.map(r => r.t).filter(t => isDone(t) && t.doneAt).map(t => { const a = parseDT(t.date), b = parseDT(t.doneAt); return a && b && b >= a ? (b - a) / 864e5 : null; }).filter(x => x != null);
+    const spd = hrsV.length ? hrsV.reduce((a, b) => a + b, 0) / hrsV.length : null;
+    const nLate = state.tasks.filter(isOverdue).filter(t => !t.problem).length;   // tāpat kā overdueCard (problēmas atsevišķi)
+    const kpiTot = L3('Kopā', 'Всего', 'Total') + ' · ' + (M === 'all' ? Y : MONTHS[+M]);
+    const chartCard = `<div class="card section-card v2-chart">
+        <h4>${L3('Pa mēnešiem, m³', 'По месяцам, м³', 'By month, m³')}</h4>
+        <p class="hint">${L3('Pieskarieties mēnesim, lai redzētu tā adreses.', 'Нажмите на месяц, чтобы увидеть его адреса.', 'Tap a month to see its addresses.')} ${M !== 'all' ? `<a href="#" onclick="pickMonth('all');return false" style="color:var(--brand);font-weight:800">${L3('Rādīt visu gadu', 'Показать весь год', 'Show the whole year')}</a>` : ''}</p>
+        <div class="ychart">${bars}</div>
+      </div>`;
+    top.innerHTML = `<div class="u-kpis v2-kpis">
+        <div class="u-kpi"><small>${kpiTot}</small><b>${fmt(P.m3, 1)} m³</b></div>
+        <div class="u-kpi"><small>${L3('Vidēji izvešanā', 'В среднем за вывоз', 'Average per trip')}</small><b>${fmt(avg, 1)} m³</b></div>
+        <div class="u-kpi"><small>${L3('Izvešanas ātrums', 'Скорость вывоза', 'Collection speed')}</small><b>${spd == null ? '—' : fmt(spd, 1) + ' ' + L3('d.', 'дн.', 'd')}</b></div>
+        <div class="u-kpi"><small>${L3('Kavēti', 'Просрочено', 'Overdue')}</small><b class="${nLate ? 'warn' : ''}">${nLate}</b></div>
+      </div>` + chartCard + overdueCard() + aiStatsCard(periodName) + `
       <div class="stats">
         <div class="card stat tilt" data-tilt="10"><span class="glare"></span><div class="badge b-m3">${IC.cube20}</div><div class="k">${L3('Izvesti m³', 'Вывезено м³', 'Collected m³')}</div><div class="v">${fmt(P.m3, 1)}</div></div>
         <div class="card stat tilt" data-tilt="10"><span class="glare"></span><div class="badge b-done">${IC.check}</div><div class="k">${L3('Izpildīti', 'Выполнено', 'Done')}</div><div class="v">${P.done}<span style="font-size:15px;color:var(--ink-3)"> / ${P.n}</span></div></div>
@@ -3799,12 +3819,6 @@
         <h4>${IC.cube} ${L3('Pa veidiem', 'По видам', 'By type')} · ${periodName}</h4>
         <p class="hint">${L3('Pieskarieties veidam, lai rādītu tikai to.', 'Нажмите на вид, чтобы показать только его.', 'Tap a type to show only it.')} ${SK !== 'all' ? `<a href="#" onclick="setStatKind('all');return false" style="color:var(--brand);font-weight:800">${L3('Rādīt visus', 'Показать все', 'Show all')}</a>` : ''}</p>
         ${kindCards}
-      </div>
-      <div class="card section-card">
-        <h4>${IC.cube} ${L3('Izvestie m³ pa mēnešiem', 'Вывезено м³ по месяцам', 'Collected m³ by month')} · ${Y}${kindName}</h4>
-        <p class="hint">${L3('Pieskarieties mēnesim, lai redzētu tā adreses.', 'Нажмите на месяц, чтобы увидеть его адреса.', 'Tap a month to see its addresses.')} ${M !== 'all' ? `<a href="#" onclick="pickMonth('all');return false" style="color:var(--brand);font-weight:800">${L3('Rādīt visu gadu', 'Показать весь год', 'Show the whole year')}</a>` : ''}</p>
-        ${SK === 'all' ? `<div class="legend">${KS.map(k => `<span><i style="--c:${KIND_META[k].c}"></i>${KIND_META[k].name}</span>`).join('')}</div>` : ''}
-        <div class="ychart">${bars}</div>
       </div>
       <div class="card section-card">
         <h4>${IC.list.replace(/20/g,'18')} ${L3('Mēnešu kopsavilkums', 'Итоги по месяцам', 'Monthly summary')} · ${Y}${kindName}</h4>
@@ -4313,9 +4327,11 @@
           <button type="button" class="chip-link danger" data-id="${esc(t.id)}" onclick="deleteTaskAsk(this.dataset.id)" aria-label="${L3('Dzēst', 'Удалить', 'Delete')}">${IC.x}</button>
           <button type="button" class="chip-link ghost" data-id="${esc(t.id)}" onclick="shareTask(this.dataset.id)" aria-label="${L3('Dalīties', 'Поделиться', 'Share')}">${IC.share}</button>
         </div>
-        <details class="complete" data-r="${r}" ${openRows[r] || t.id === sel ? 'open' : ''}>
+        <details class="complete" data-r="${r}" ${openRows[r] ? 'open' : ''} ontoggle="compToggle()">
           <summary>${IC.check} ${L3('Atzīmēt izpildi', 'Отметить выполнение', 'Mark as done')} ${IC.chev}</summary>
           <div class="body">
+            <button type="button" class="u-back" onclick="this.closest('details').open=false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>${L3('Atpakaļ', 'Назад', 'Back')}</button>
+            <div><h1 class="u-h1">${L3('Apstiprināt izpildi', 'Подтвердить выполнение', 'Confirm completion')}</h1><p class="u-sub">${esc(t.address)} · ${esc(KIND_NAME[kindOf(t)])}</p></div>
             <p class="photo-hint">${L3('Nofotografējiet atkritumus pirms savākšanas un pēc izvešanas. Abas bildes ir obligātas.', 'Сфотографируйте отходы до сбора и после вывоза. Оба фото обязательны.', 'Photograph the waste before pickup and after collection. Both photos are required.')}</p>
             <div class="ph2">
               ${dropzone('b' + r, L3('Pirms', 'До', 'Before') + ' · ' + OBL())}
@@ -4353,6 +4369,7 @@
         </details>
       </article>`;
     }).join('') + '</div>' + dayCardHtml() + carrierDoneHtml() + routeFoot(pending);
+    compToggle();
     if (sel && state.cJump){ state.cJump = false; scrollTo({ top: 0 }); }
     renderSortBar();
     if (state.carrierSort === 'map') updateMap(pending);
@@ -4500,6 +4517,7 @@
     el.value = v > 0 ? String(v) : ''; bagsPreview(r);
   }
   /* Izvedējs: rinda → pieteikums ar izpildes formu (Figma 8.6), «‹ Saraksts» atpakaļ */
+  function compToggle(){ document.body.classList.toggle('c-comp', !!document.querySelector('#carrierContainer details.complete[open]')); }
   function cOpenTask(id){ if (LMAP) LMAP.closePopup(); state.cOpen = String(id); state.cJump = true; renderCarrierList(); }
   function cClose(){ const id = state.cOpen; state.cOpen = ''; renderCarrierList();
     const r = document.querySelector('#carrierContainer .u-row[data-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]'); if (r){ r.scrollIntoView({ block: 'center' }); r.focus({ preventScroll: true }); } }
@@ -4508,15 +4526,18 @@
   function problemAsk(r){
     const task = state.tasks.find(t => t.rowIndex === r);
     if (!task) return toast(L3('Pieteikums vairs nav sarakstā — atjaunojiet lapu', 'Заявки больше нет в списке — обновите страницу', 'The request is no longer in the list — refresh the page'), 'err');
-    dlgOpen(`<h3>${L3('Nevarēja izvest', 'Не смог вывезти', 'Could not collect')}</h3><p>${esc(task.address)}<br>${L3('Pieteikums paliks neizpildīts, un pasūtītājs redzēs iemeslu.', 'Заявка останется невыполненной, заказчик увидит причину.', 'The request stays open and the requester will see the reason.')}</p>
-      <div class="reasons">${PROBLEM_REASONS.map((x, i) => `<label><input type="radio" name="prob" value="${esc(x)}" ${i === 0 ? 'checked' : ''}> ${esc(TT(x))}</label>`).join('')}</div>
-      <div class="field"><label class="label" for="probC">${L3('Komentārs', 'Комментарий', 'Comment')} <span class="opt">· ${L3('nav obligāti', 'не обязательно', 'optional')}</span></label>
+    document.getElementById('dlg').classList.add('full');
+    dlgOpen(`<div class="v2-full">
+      <button type="button" class="u-back" onclick="dlgClose(false)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>${L3('Atpakaļ', 'Назад', 'Back')}</button>
+      <div><h1 class="u-h1">${L3('Nevarēja izvest', 'Не смог вывезти', 'Could not collect')}</h1><p class="u-sub">${esc(task.address)} · ${esc(KIND_NAME[kindOf(task)])}</p></div>
+      <div class="field"><span class="label">${L3('Iemesls', 'Причина', 'Reason')}</span>
+        <div class="reasons">${PROBLEM_REASONS.map((x, i) => `<label><input type="radio" name="prob" value="${esc(x)}" ${i === 0 ? 'checked' : ''}>${esc(TT(x))}</label>`).join('')}</div></div>
+      ${dropzone('prob', L3('Bilde', 'Фото', 'Photo') + ' (' + L3('nav obligāti', 'не обязательно', 'optional') + ')')}
+      <div class="field"><label class="label" for="probC">${L3('Komentārs', 'Комментарий', 'Comment')}</label>
         <textarea class="textarea" id="probC" placeholder="${L3('Piem., vārti slēgti, atbraukšu pirmdien', 'Напр., ворота закрыты, приеду в понедельник', 'E.g. gate locked, will come on Monday')}"></textarea></div>
-      <div class="field"><span class="label">${L3('Bilde', 'Фото', 'Photo')} <span class="opt">· ${L3('nav obligāti', 'не обязательно', 'optional')}</span></span>${dropzone('prob')}</div>
-      <div class="dlg-actions">
-        <button type="button" class="btn btn-ghost" onclick="dlgClose(false)">${L3('Atcelt', 'Отмена', 'Cancel')}</button>
-        <button type="button" class="btn btn-warn" id="probOk" onclick="problemSend()">${L3('Saglabāt', 'Сохранить', 'Save')}</button>
-      </div>`).then(() => { delete photos.prob; delete photoT.prob; });
+      <p class="u-sub">${L3('Pieteikums paliks neizpildīts, un pasūtītājs redzēs iemeslu.', 'Заявка останется невыполненной, заказчик увидит причину.', 'The request stays open and the requester will see the reason.')}</p>
+      <div class="u-foot"><button type="button" class="u-btn" id="probOk" onclick="problemSend()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></svg>${L3('Nosūtīt', 'Отправить', 'Send')}</button></div>
+    </div>`).then(() => { delete photos.prob; delete photoT.prob; });
     delete photos.prob; delete photoT.prob;
     window.__probTask = task;
   }
@@ -4538,11 +4559,11 @@
         } else if (res && res.code === 'pin'){
           dlgClose(false); toast(L3('Parole ir mainīta — pieslēdzieties vēlreiz', 'Пароль изменён — войдите снова', 'The password has changed — sign in again'), 'err'); lockCarrier();
         } else {
-          setBusy(btn, false, L3('Saglabāt', 'Сохранить', 'Save'));
+          setBusy(btn, false, L3('Nosūtīt', 'Отправить', 'Send'));
           toast(KL() + ((res && res.message) || UNK()), 'err');
         }
       })
-      .withFailureHandler(err => { setBusy(btn, false, L3('Saglabāt', 'Сохранить', 'Save')); toast(KL() + err.message, 'err'); })
+      .withFailureHandler(err => { setBusy(btn, false, L3('Nosūtīt', 'Отправить', 'Send')); toast(KL() + err.message, 'err'); })
       .reportProblem({ id: task.id, pin: state.pin, reason: reason, comment: comment, photo: (photos.prob || []).slice(0, 3) });
   }
 
@@ -5282,6 +5303,40 @@ html[data-sh] .v2-rows>.u-row:first-child{border-top:0}
 html[data-sh] #carrierContainer.one details.complete>summary,html[data-sh] #carrierContainer.one .links button[onclick^="problemAsk"]{display:none!important}
 html[data-sh] #carrierContainer.one .complete{border-top:0!important}
 @media (max-width:420px){html[data-sh] .brand-text h1{font-size:26px!important}html[data-sh] .topbar .icon-btn{width:38px!important}html[data-sh] .brand-text{min-width:0}}
+
+/* 8.6 / 8.7 pilnekrāni */
+html[data-sh] #carrierContainer details.complete[open]{position:fixed;inset:0;z-index:70;overflow:auto;background:var(--u-surf)!important;border:0!important;margin:0}
+html[data-sh] #carrierContainer details.complete[open]>summary{display:none!important}
+html[data-sh] #carrierContainer details.complete .body>.u-back,html[data-sh] #carrierContainer details.complete .body>div:has(>.u-h1){display:none}
+html[data-sh] #carrierContainer details.complete[open] .body>.u-back{display:inline-flex}html[data-sh] #carrierContainer details.complete[open] .body>div:has(>.u-h1){display:block;margin:0 0 14px}
+html[data-sh] #carrierContainer details.complete[open] .body{max-width:760px;margin:0 auto;padding:16px 20px calc(20px + env(safe-area-inset-bottom,0px))!important}
+html[data-sh] body.c-comp{overflow:hidden}
+html[data-sh] .complete .u-back{margin-bottom:12px}
+html[data-sh] #dlg.full{padding:0!important;display:block!important;background:var(--u-surf)!important;overflow:auto}
+html[data-sh] #dlg.full .dlg-box{max-width:none!important;width:100%;min-height:100%;margin:0;border-radius:0!important;padding:0!important;box-shadow:none!important;border:0!important;background:var(--u-surf)!important;animation:none!important}
+html[data-sh] .v2-full{max-width:760px;min-height:100vh;margin:0 auto;padding:16px 20px 0;display:flex;flex-direction:column;gap:14px;text-align:left}
+html[data-sh] .v2-full .field{margin:0}
+html[data-sh] .v2-full .drop.tile .drop-empty{min-height:110px}
+html[data-sh] .v2-full .u-foot{background:linear-gradient(transparent,var(--u-surf) 30%)}
+html[data-sh] .reasons{margin:0!important}
+/* Izvedējs: Saraksts | Karte, kārtošana kā maza izvēle */
+html[data-sh] .v2-sortsel{display:inline-flex;align-items:center;gap:6px;color:var(--u-ink-2)}
+html[data-sh] .v2-sortsel select{border:1px solid var(--u-line);background:var(--u-surf);color:var(--u-ink);border-radius:10px;min-height:40px;padding:0 10px;font:700 15px/1 var(--u-font)}
+html[data-sh] .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+html[data-sh] .sort-info{gap:10px!important;font-size:13px!important}
+html[data-sh] .sort-info .msg{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+/* Galva bez pogām; Pamācība lejā */
+html[data-sh] .topbar .actions{display:none!important}
+html[data-sh] .v2-help{display:block;margin:24px auto 0;border:0;background:none;color:var(--u-brand);font:800 15px/1 var(--u-font);padding:12px;cursor:pointer;min-height:44px}
+html[data-sh] .v2-help+.copyright{margin-top:4px!important}
+/* 8.8 */
+html[data-sh] .v2-kpis{margin-bottom:12px}
+@media (min-width:900px){html[data-sh] .v2-kpis{grid-template-columns:repeat(4,1fr)}}
+html[data-sh] .u-kpi b{white-space:nowrap}
+html[data-sh] .v2-chart .ychart{height:170px}
+html[data-sh] .v2-chart .bar.stack{outline:0!important;box-shadow:none!important}html[data-sh] .v2-chart .bar.stack span{background:#c8d3cd!important;box-shadow:none!important}
+html[data-sh][data-theme=dark] .v2-chart .bar.stack span,html[data-sh][data-theme=dark] .ycol .bar:not(.stack){background:#3a4642!important}
+html[data-sh] .v2-chart .ycol.now .bar.stack span,html[data-sh] .v2-chart .ycol.sel .bar.stack span{background:var(--u-brand)!important}
 </style>
 </body>
 </html>

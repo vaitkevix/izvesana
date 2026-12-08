@@ -116,7 +116,7 @@ window.SHX = {
       { sel: 'label:has(#urgent), #urgent', tab: 'new-task', title: ['Steidzami', 'Срочно', 'Urgent'], text: ['Ieslēdziet, ja vajag ātri — izvedējs to redzēs saraksta augšā.', 'Включите, если нужно быстро — вывозчик увидит заявку вверху списка.', 'Turn on if it is urgent — the carrier will see it at the top of the list.'] },
       { sel: '#submitBtn', tab: 'new-task', title: ['Nosūtīt', 'Отправить', 'Send'], text: ['Pieteikums saglabājas uzreiz, arī ar vāju internetu.', 'Заявка сохраняется сразу, даже при слабом интернете.', 'The request is saved at once, even with weak internet.'] },
       { sel: '#searchInput', tab: 'task-list', title: ['Saraksts', 'Список', 'List'], text: ['Meklējiet pēc adreses, pasūtītāja vai ID un sekojiet statusam.', 'Ищите по адресу, заказчику или ID и следите за статусом.', 'Search by address, requester or ID and follow the status.'] },
-      { sel: '.help-btn', tab: 'new-task', title: ['Izvēlne', 'Меню', 'Menu'], text: ['Šeit ir pamācība, pievienošana sākuma ekrānam un iziešana.', 'Здесь инструкция, добавление на главный экран и выход.', 'Here is the guide, adding to the home screen and signing out.'] },
+      { sel: '.v2-help', tab: 'new-task', title: ['Izvēlne', 'Меню', 'Menu'], text: ['Šeit ir pamācība, pievienošana sākuma ekrānam un iziešana.', 'Здесь инструкция, добавление на главный экран и выход.', 'Here is the guide, adding to the home screen and signing out.'] },
       { title: ['Viss gatavs!', 'Всё готово!', 'All set!'], text: ['Veiksmīgu darbu!', 'Удачной работы!', 'Have a good day at work!'] }
     ],
     izvedejs: [
@@ -124,7 +124,7 @@ window.SHX = {
       { sel: '#carrierContainer', tab: 'carrier', title: ['Jūsu darbi', 'Ваши работы', 'Your jobs'], text: ['Šeit ir visi neizpildītie pieteikumi. Steidzamie — augšā.', 'Здесь все невыполненные заявки. Срочные — вверху.', 'Here are all open requests. Urgent ones are at the top.'] },
       { sel: '#carrierContainer .card, #carrierContainer', tab: 'carrier', title: ['Atzīmēt izpildītu', 'Отметить выполненным', 'Mark as done'], text: ['Atveriet pieteikumu, pievienojiet bildi pēc un norādiet apjomu, tad spiediet Izpildīts.', 'Откройте заявку, добавьте фото после и укажите объём, затем подтвердите выполнение.', 'Open a request, add a photo after and the amount, then confirm completion.'] },
       { sel: '#carrierWho', tab: 'carrier', title: ['Jūsu uzņēmums', 'Ваша компания', 'Your company'], text: ['Šeit redzams, ar kuru SIA esat pieslēdzies. Iziet — tepat.', 'Здесь видно, под какой SIA вы вошли. Выход — здесь же.', 'Shows which SIA you are signed in as. Sign out is right here.'] },
-      { sel: '.help-btn', tab: 'carrier', title: ['Izvēlne', 'Меню', 'Menu'], text: ['Pamācība, pievienošana sākuma ekrānam un iziešana.', 'Инструкция, добавление на главный экран и выход.', 'Guide, adding to the home screen and signing out.'] },
+      { sel: '.v2-help', tab: 'carrier', title: ['Izvēlne', 'Меню', 'Menu'], text: ['Pamācība, pievienošana sākuma ekrānam un iziešana.', 'Инструкция, добавление на главный экран и выход.', 'Guide, adding to the home screen and signing out.'] },
       { title: ['Viss gatavs!', 'Всё готово!', 'All set!'], text: ['Veiksmīgu darbu!', 'Удачной работы!', 'Have a good day at work!'] }
     ]
   }
