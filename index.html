@@ -786,6 +786,10 @@
     .od-a b{display:block;font-size:14px;overflow-wrap:anywhere}
     .od-a small{display:block;font-size:12px;color:var(--ink-3);font-weight:600}
     .od-row .tag{flex:none}
+    .od-row[role=button]{cursor:pointer;border-radius:10px;margin:0 -8px;padding-left:8px;padding-right:8px;transition:background .15s}
+    .od-row[role=button]:hover{background:var(--line)}
+    .od-row[role=button]:focus-visible{outline:2px solid var(--accent,#0f6b5c);outline-offset:-2px}
+    .od-row[role=button] .od-a b{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
     .prob-note{margin:0 18px 14px 22px;padding:10px 12px;border-radius:var(--radius-sm);background:rgba(245,158,11,.13);border:1px solid rgba(217,119,6,.35);font-size:13.5px;line-height:1.4;color:#92400e}
     .prob-note b{display:block;font-size:12px;letter-spacing:.02em;margin-bottom:2px}
     .acc-note{margin:0 18px 14px 22px;padding:10px 12px;border-radius:var(--radius-sm);background:rgba(37,99,235,.08);border:1px solid rgba(37,99,235,.28);font-size:13.5px;line-height:1.45;color:var(--ink)}
@@ -3431,18 +3435,21 @@
     if (isDone(t)){ o.done++; o.m3 += num(t.m3Hauled); }
   }
 
+  /* Kavēto rinda → atver pieteikumu cilnē «Pieteikumi» */
+  const odGo = t => `role="button" tabindex="0" data-id="${esc(t.id)}" onclick="openTaskId(this.dataset.id)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTaskId(this.dataset.id)}"`;
+  function openTaskId(id){ window.__deepId = String(id); openDeep(); }
   function overdueCard(){
     const all = state.tasks.filter(isOverdue).sort((a, b) => dueLeft(a) - dueLeft(b));
     /* Izvedējs ziņojis problēmu (dublikāts, par daudz, nav piekļuves) — tas nav «aizmirsts», bet gaida pieteicēja lēmumu: rāda atsevišķi */
     const list = all.filter(t => !t.problem), prob = all.filter(t => t.problem);
     const probRow = t => { const p = String(t.problem).replace(/^\d\d\.\d\d\.\d{4}\s+\d\d:\d\d\s*·\s*/, ''), dup = state.tasks.find(y => y !== t && isDone(y) && y.address === t.address && kindOf(y) === kindOf(t) && (parseDate(y.date) && parseDate(t.date) ? new Date(parseDate(y.date).y, parseDate(y.date).m, parseDate(y.date).d) - new Date(parseDate(t.date).y, parseDate(t.date).m, parseDate(t.date).d) >= -7 * 864e5 : false));
-      return `<div class="od-row"><div class="od-a"><b>${esc(t.address)}</b><small>${esc(t.requester)} · ${KIND_NAME[kindOf(t)]} · pieteikts ${esc(String(t.date).slice(0, 10))}</small><small>Izvedējs: ${esc(p)}${dup ? ' · tāds pats izvests ' + esc(String(dup.doneAt || dup.date).slice(0, 10)) + ' — varbūt jāatceļ' : ''}</small></div><span class="tag w2">Problēma</span></div>`; };
+      return `<div class="od-row" ${odGo(t)}><div class="od-a"><b>${esc(t.address)}</b><small>${esc(t.requester)} · ${KIND_NAME[kindOf(t)]} · pieteikts ${esc(String(t.date).slice(0, 10))}</small><small>Izvedējs: ${esc(p)}${dup ? ' · tāds pats izvests ' + esc(String(dup.doneAt || dup.date).slice(0, 10)) + ' — varbūt jāatceļ' : ''}</small></div><span class="tag w2">Problēma</span></div>`; };
     const probHtml = prob.length ? `<div class="card section-card od-card" style="margin-top:12px"><div class="od-h">${IC.alertSm} Izvedējs nevar izpildīt <span class="od-n">${prob.length}</span> <small>· jāizlemj pieteicējam: atcelt vai precizēt</small></div><div class="od-list">${prob.map(probRow).join('')}</div></div>` : '';
     if (!list.length) return (prob.length ? `<div class="card section-card od-card ok"><div class="od-h">${IC.check} Nav kavētu pieteikumu</div></div>` + probHtml : '') ||  `<div class="card section-card od-card ok"><div class="od-h">${IC.check} Nav kavētu pieteikumu <small style="display:block">Visi ir termiņā (7 dienas)</small></div></div>`;
     const by = {};
     list.forEach(t => { const k = t.requester || 'Nav norādīts'; by[k] = (by[k] || 0) + 1; });
     const people = Object.keys(by).sort((a, b) => by[b] - by[a] || a.localeCompare(b, 'lv'));
-    const rows = list.slice(0, 15).map(t => `<div class="od-row">
+    const rows = list.slice(0, 15).map(t => `<div class="od-row" ${odGo(t)}>
         <div class="od-a"><b>${esc(t.address)}</b><small>${esc(t.requester)} · ${KIND_NAME[kindOf(t)]} · pieteikts ${esc(String(t.date).slice(0, 10))}</small></div>
         <span class="tag w3">${IC.alertSm} ${-dueLeft(t)} ${dWord(-dueLeft(t))}</span>
       </div>`).join('');
