@@ -3478,7 +3478,7 @@
     const dot = { bags:'#d97706', branches:'#8b5a2b', bio:'#16a34a', bulky:'#64748b' };
     const name = { all:L3('Visi', 'Все', 'All'), bags:TT('Lapas'), branches:TT('Zari'), bio:TT('Bio'), bulky:TT('Lielgabarīts') };
     document.getElementById(id).innerHTML = ['all'].concat(KINDS.filter(k => k !== 'bulky' || withBulky || n.bulky)).map(k =>
-      `<button class="${cur === k ? 'on' : ''}" onclick="${fn}('${k}')">${k !== 'all' ? `<i style="--c:${dot[k]}"></i>` : ''}${name[k]}<b>${n[k]}</b></button>`).join('');
+      `<button class="${cur === k ? 'on' : ''}" aria-pressed="${cur === k}" onclick="${fn}('${k}')">${name[k]}<b>${n[k]}</b></button>`).join('');
   }
   function setListKind(k){ state.listKind = k; state.limit = PAGE; renderTaskList(); }
   function setCarrierKind(k){ state.carrierKind = k; renderCarrierList(); }
@@ -4299,7 +4299,7 @@
 
     const allPending = state.tasks.filter(t => !isDone(t));
     kseg.style.display = allPending.length ? '' : 'none';
-    renderKindSeg('carrierKindSeg', state.carrierKind, allPending, 'setCarrierKind', true);
+    renderKindSeg('carrierKindSeg', state.carrierKind, allPending, 'setCarrierKind');
 
     let pending = (state.carrierKind === 'all' ? allPending : allPending.filter(t => kindOf(t) === state.carrierKind)).slice();
     const near = state.carrierSort !== 'new';
@@ -5381,6 +5381,13 @@ html[data-sh] .v2-chart .ychart{height:170px}
 html[data-sh] .v2-chart .bar.stack{outline:0!important;box-shadow:none!important}html[data-sh] .v2-chart .bar.stack span{background:#c8d3cd!important;box-shadow:none!important}
 html[data-sh][data-theme=dark] .v2-chart .bar.stack span,html[data-sh][data-theme=dark] .ycol .bar:not(.stack){background:#3a4642!important}
 html[data-sh] .v2-chart .ycol.now .bar.stack span,html[data-sh] .v2-chart .ycol.sel .bar.stack span{background:var(--u-brand)!important}
+
+    /* Veidu filtrs — jaunā stila pogas (bez sliedes, punktiem un burbuļiem) */
+    .seg.kind-filter,main .seg.kind-filter,.carrier-bar .kind-filter{display:flex;gap:8px;background:none!important;border:0!important;box-shadow:none!important;padding:0;border-radius:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;justify-content:flex-start}
+    .seg.kind-filter button{flex:none;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--u-line,#dfe5e2);background:var(--u-surf,#fff);color:var(--u-ink,#17201c);font:700 15px/1 var(--u-font,inherit);box-shadow:none;gap:6px}
+    .seg.kind-filter button.on{background:var(--u-dark,#17201c);border-color:var(--u-dark,#17201c);color:var(--u-on-dark,#fff);box-shadow:none}
+    .seg.kind-filter b{min-width:0;height:auto;padding:0;background:none!important;color:inherit;opacity:.6;font:600 14px/1 var(--u-font,inherit)}
+    .seg.kind-filter i{display:none}
 </style>
 <style>/* ===== Pievienot sākuma ekrānam (kā Aizvietošanā) ===== */
     .a2hs{position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom, 0px) + 14px);z-index:10;max-width:460px;margin:0 auto;padding:14px 14px 12px;
