@@ -2842,6 +2842,20 @@
     v.hidden = true; document.body.classList.remove('tv-on');
     const r = document.querySelector('#tasksContainer .u-row[data-id="' + (window.CSS && CSS.escape ? CSS.escape(v.dataset.id || '') : '') + '"]'); if (r) r.focus();
   }
+  /* Bildes pa grupām: pieteicēja / pirms savākšanas / pēc savākšanas (izvedēja). Tukšas nerāda. © VAITKEVIX */
+  function photoGroups(t, canAdd, id){
+    const done = isDone(t);
+    const G = (title, count, body, add) => `<section class="tv-grp"><div class="tv-cap"><span>${title}${count ? ' · ' + count : ''}</span>${add ? `<button type="button" class="tv-add" data-id="${id}" onclick="addAfterPhotos(this.dataset.id)">Pievienot</button>` : ''}</div><div class="tv-ph">${body}${add ? `<button type="button" class="tv-plus" data-id="${id}" aria-label="Pievienot bildes" onclick="addAfterPhotos(this.dataset.id)">${IC.camLg}</button>` : ''}</div></section>`;
+    const defs = [
+      ['Pieteicēja bildes', t.photoBefore, 'Bilde no pieteicēja', 'before', false],
+      ['Pirms savākšanas', t.photoCarrierBefore, 'Bilde pirms savākšanas', 'cbefore', false]
+    ];
+    if (done) defs.push(['Pēc savākšanas', t.photoAfter, 'Bilde pēc savākšanas', 'after', canAdd]);
+    let out = '';
+    defs.forEach(d => { const n = photoUrls(d[1]).length; if (n || d[4]) out += G(d[0], n, thumbsHtml(d[1], d[2], t.id, d[3]), d[4]); });
+    if (t.problemPhoto) out += G('Bilde (nevarēja izvest)', photoUrls(t.problemPhoto).length, thumbsHtml(t.problemPhoto, 'Bilde (nevarēja izvest)', '', 'prob'), false);
+    return out || `<section class="tv-grp"><div class="tv-cap"><span>Bildes</span></div><p class="u-sub" style="margin:0">Bilžu nav</p></section>`;
+  }
   function renderTaskView(){
     const v = document.getElementById('taskView'); if (!state.tv) return;
     const t = findTask(state.tv); if (!t){ closeTask(); return; }
@@ -2854,7 +2868,6 @@
     else if (l != null && l < 0) note = `<div class="u-note warn">${IC.alertSm}<span>${(-l + ' ' + (-l === 1 ? 'dienu' : 'dienas') + ' kavēts — bija jāizved līdz ' + shortD(t.deadline))}</span></div>`;
     else if (t.urgent) note = `<div class="u-note warn">${IC.alertSm}<span>Steidzami</span></div>`;
     const stTxt = isDone(t) ? 'Izpildīts' : isCancelled(t) ? 'Atcelts' : 'Gaida izvešanu';
-    const ph = thumbsHtml(t.photoBefore, 'Bilde pirms', t.id, 'before') + thumbsHtml(t.photoCarrierBefore, 'Bilde pirms savākšanas', t.id, 'cbefore') + thumbsHtml(t.photoAfter, 'Bilde pēc', t.id, 'after') + (t.problemPhoto ? thumbsHtml(t.problemPhoto, 'Bilde (nevarēja izvest)', '', 'prob') : '');
     const canAdd = isDone(t) && state.unlocked;
     const id = esc(t.id);
     let main = '';
@@ -2874,8 +2887,7 @@
       </div>
       ${t.comment ? `<div class="u-card pad tv-c"><small>Komentārs</small>${esc(t.comment)}</div>` : ''}
       ${t.carrierComment ? `<div class="u-card pad tv-c"><small>Izvedējs</small>${esc(t.carrierComment)}</div>` : ''}
-      <div class="tv-cap"><span>Bildes</span>${canAdd ? `<button type="button" class="tv-add" data-id="${id}" onclick="addAfterPhotos(this.dataset.id)">Pievienot</button>` : ''}</div>
-      <div class="tv-ph">${ph || `<p class="u-sub" style="margin:0">Bilžu nav</p>`}${canAdd ? `<button type="button" class="tv-plus" data-id="${id}" aria-label="Pievienot bildes" onclick="addAfterPhotos(this.dataset.id)">${IC.camLg}</button>` : ''}</div>
+      ${photoGroups(t, canAdd, id)}
       ${histHtml(t)}
       <div class="tv-sec">
         <a class="u-btn soft" href="${mapsUrl(t.address)}" target="_blank" rel="noopener">${IC.pin}Kartē</a>
@@ -4434,9 +4446,11 @@ html[data-sh] .tv-c{font:600 16px/1.4 var(--u-font);white-space:pre-wrap;overflo
 html[data-sh] .tv-c small{display:block;font:800 13px/1.3 var(--u-font);color:var(--u-ink-3);margin-bottom:4px}
 html[data-sh] .tv-cap{display:flex;justify-content:space-between;align-items:center;font:800 13px/1.3 var(--u-font);color:var(--u-ink-3);margin-bottom:-4px}
 html[data-sh] .tv-add{border:0;background:none;color:var(--u-brand);font:800 14px/1 var(--u-font);padding:8px 0;cursor:pointer}
-html[data-sh] .tv-ph{display:flex;flex-wrap:wrap;gap:10px}
+html[data-sh] .tv-grp{display:flex;flex-direction:column;gap:10px}
+html[data-sh] .tv-cap{margin-bottom:0}
+html[data-sh] .tv-ph{display:flex;flex-wrap:wrap;gap:4px}
 html[data-sh] .tv-ph .thumbs{display:contents!important}
-html[data-sh] .tv-ph .thumbs a{display:block;width:76px;height:76px;border-radius:10px!important;overflow:hidden;margin:0;flex:none}
+html[data-sh] .tv-ph .thumbs a{display:block;width:76px;height:76px;border-radius:8px!important;overflow:hidden;margin:0;flex:none}
 html[data-sh] .tv-ph .thumbs img{width:100%;height:100%;object-fit:cover;display:block}
 html[data-sh] .tv-plus{width:76px;height:76px;border-radius:10px;border:1.5px dashed var(--u-line);background:var(--u-surf);color:var(--u-ink-3);display:grid;place-items:center;cursor:pointer}
 html[data-sh] .tv-h{display:flex;gap:14px;align-items:baseline;padding:9px 0}
