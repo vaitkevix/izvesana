@@ -4370,8 +4370,8 @@ html[data-sh] .u-num{color:var(--u-ink)}
 html[data-sh] .field:has(> #requester:disabled),html[data-sh] #bulkyBtn{display:none!important}
 html[data-sh] .v2-rows>.u-row:first-child{border-top:0}
 html[data-sh] #carrierContainer.one .links button[onclick^="problemAsk"]{display:none!important}
-html[data-sh] #carrierContainer.one details.complete:not([open]){position:fixed;left:0;right:0;bottom:0;z-index:60;background:linear-gradient(transparent,var(--u-bg) 30%)!important;padding:8px 0 env(safe-area-inset-bottom,0px);border:0!important}
-html[data-sh] #carrierContainer.one{padding-bottom:96px}
+html[data-sh] #carrierContainer.one .task.sel{display:flex;flex-direction:column}html[data-sh] #carrierContainer.one .task.sel>*{order:2}html[data-sh] #carrierContainer.one .task.sel>.task-top,html[data-sh] #carrierContainer.one .task.sel>.meta{order:0}html[data-sh] #carrierContainer.one .task.sel>details.complete{order:1}
+html[data-sh] #carrierContainer.one details.complete:not([open]){position:static;background:none!important;padding:0;border:0!important;margin-top:8px}
 html[data-sh] #carrierContainer details.complete:not([open])>summary{box-shadow:0 6px 20px rgba(15,107,92,.28)}
 html[data-sh] #carrierContainer.one .complete{border-top:0!important}
 @media (max-width:420px){html[data-sh] .brand-text h1{font-size:26px!important}html[data-sh] .topbar .icon-btn{width:38px!important}html[data-sh] .brand-text{min-width:0}}
