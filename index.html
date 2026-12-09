@@ -56,7 +56,6 @@
   <link rel="stylesheet" href="https://vaitkevix.cloud/sh/ui/sh-ui.css?v=2">
   <style>
 :root{--r-base:14px;--r-xs:calc(var(--r-base)*.5);--r-sm:calc(var(--r-base)*.72);--r-md:var(--r-base);--r-lg:calc(var(--r-base)*1.43);--r-xl:calc(var(--r-base)*2);--r-pill:999px}/*SH rādiusi: maini --r-base*/
-
     :root{
       --bg:#f3eee4; --bg-blob-1:rgba(234,138,40,.20); --bg-blob-2:rgba(15,107,92,.16);
       --surface:#fffdf9; --surface-solid:#ffffff; --surface-2:#f8f5ef;
@@ -95,7 +94,6 @@
     button,input,select,textarea{font:inherit;color:inherit}
     svg{flex:none}
     a{color:inherit}
-
     /* ---------- Top bar ---------- */
     .topbar{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 6px 16px -14px rgba(0,0,0,.4)}
     .topbar-inner{max-width:780px;margin:auto;padding:12px 16px}
@@ -114,7 +112,6 @@
     .theme-btn .sun{display:none}
     :root[data-theme="dark"] .theme-btn .sun{display:block}
     :root[data-theme="dark"] .theme-btn .moon{display:none}
-
     .tabs{position:relative;display:flex;margin-top:12px;padding:5px;border-radius:var(--r-lg,20px);background:var(--surface-2);border:1px solid var(--line);box-shadow:inset 0 2px 4px rgba(0,0,0,.05)}
     .tab-ind{position:absolute;top:5px;bottom:5px;left:5px;border-radius:var(--r-sm,10px);background:var(--surface-solid);
       box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 3px 0 var(--line-2),0 8px 18px -6px rgba(0,0,0,.2);transition:transform .35s cubic-bezier(.5,1.4,.5,1),width .35s cubic-bezier(.5,1.4,.5,1)}
@@ -122,7 +119,6 @@
     .tab.active{color:var(--brand)}
     .tab .count{min-width:20px;height:20px;padding:0 6px;border-radius:var(--r-pill,999px);background:linear-gradient(180deg,#f59e0b,#d97706);color:#fff;font-size:11px;display:inline-grid;place-items:center;box-shadow:0 2px 0 #b45309}
     .tab .count:empty{display:none}
-
     /* ---------- Layout ---------- */
     main{max-width:780px;margin:auto;padding:18px 16px 60px}
     .view{display:none}
@@ -131,36 +127,11 @@
     .view-head{margin:4px 2px 14px}
     .view-head h2{margin:0;font-size:21px;font-weight:800;letter-spacing:-.02em}
     .view-head p{margin:3px 0 0;color:var(--ink-2);font-size:14px}
-
     .card{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
     .panel{padding:22px}
-
-    /* ---------- Hero ---------- */
-    .hero{position:relative;overflow:hidden;border-radius:var(--r-xl,28px);padding:22px 22px 22px;margin-bottom:18px;color:#fff;
-      background:radial-gradient(120% 140% at 0% 0%,#1a8a77 0%,#0d5a4d 45%,#08362f 100%);
-      box-shadow:0 2px 0 rgba(255,255,255,.12) inset,0 30px 50px -24px rgba(8,54,47,.7),0 8px 20px -8px rgba(8,54,47,.5);
-      display:flex;align-items:center;gap:16px;min-height:150px;transform-style:preserve-3d}
-    .hero::after{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M0 40L40 0' stroke='white' stroke-opacity='.04'/%3E%3C/svg%3E")}
-    .hero-text{position:relative;z-index:1;flex:1;min-width:0}
-    .hero .hello{font-size:13px;font-weight:700;opacity:.75}
-    .hero .hello::first-letter{text-transform:uppercase}
-    .hero h2{margin:4px 0 8px;font-size:24px;line-height:1.15;font-weight:800;letter-spacing:-.025em}
-    .hero .pending-line{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:var(--r-pill,999px);background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);font-size:13px;font-weight:700}
-    .hero .pending-line i{position:relative;width:8px;height:8px;border-radius:50%;background:#fbbf24}
-    .hero .pending-line i::after{content:'';position:absolute;inset:0;border-radius:50%;background:#fbbf24;animation:pulse 1.8s ease-out infinite}
-    .hero .pending-line.ok i{background:#4ade80}
-    .hero .pending-line.ok i::after{display:none}
     @keyframes pulse{from{transform:scale(1);opacity:.7}to{transform:scale(3);opacity:0}}
-    /* Pauzē 3D animācijas, kad hero nav redzams vai lapa ir fonā */
-    .hero.paused,.hero.paused *,.hero.paused *::before,.hero.paused *::after{animation-play-state:paused!important}
-
-    /* 3D kravas mašīna */
-    .scene{position:relative;z-index:1;width:132px;height:112px;perspective:600px;margin-right:2px;animation:bob 2.6s ease-in-out infinite}
     @keyframes bob{50%{transform:translateY(-3px)}}
-    .shadow3d{position:absolute;left:50%;bottom:4px;width:128px;height:18px;margin-left:-64px;border-radius:50%;background:radial-gradient(rgba(0,0,0,.45),transparent 70%);animation:shadowBob 2.6s ease-in-out infinite}
     @keyframes shadowBob{50%{transform:scale(.94);opacity:.8}}
-    .road{position:absolute;left:-8px;right:-8px;bottom:6px;height:3px;border-radius:2px;opacity:.5;
-      background:repeating-linear-gradient(90deg,rgba(255,255,255,.7) 0 12px,transparent 12px 24px);animation:road .5s linear infinite}
     @keyframes road{to{background-position:-24px 0}}
     .truck{position:absolute;left:4px;top:14px;width:124px;height:80px;transform-style:preserve-3d;animation:steer 9s ease-in-out infinite}
     @keyframes steer{0%,100%{transform:rotateX(-20deg) rotateY(-26deg)}50%{transform:rotateX(-14deg) rotateY(-48deg)}}
@@ -175,12 +146,6 @@
     .bx>.t,.bx>.u{left:0;width:var(--w);height:var(--d);top:calc((var(--h) - var(--d)) / 2)}
     .bx>.t{transform:rotateX(90deg) translateZ(calc(var(--h) / 2));background-image:linear-gradient(rgba(255,255,255,.22),rgba(255,255,255,.22))}
     .bx>.u{transform:rotateX(-90deg) translateZ(calc(var(--h) / 2));background-image:linear-gradient(rgba(0,0,0,.4),rgba(0,0,0,.4))}
-    /* kabīne: logi */
-    .cab>.f,.cab>.b{background-image:linear-gradient(90deg,transparent 0 18%,#1e3a44 18% 82%,transparent 82%),linear-gradient(transparent 0 12%,transparent 12%);
-      background-size:100% 42%,100% 100%;background-position:0 16%,0 0;background-repeat:no-repeat}
-    .cab>.r{background-image:linear-gradient(#2c5563,#1e3a44);background-size:80% 40%;background-position:50% 18%;background-repeat:no-repeat}
-    .cab>.r::after{content:'';position:absolute;left:10%;right:10%;bottom:12%;height:10%;border-radius:2px;background:#fbbf24;box-shadow:0 0 8px #fbbf24}
-    .cab-roof>.t{background-color:#e07a1f}
     /* krava: lapas, zari, zaļie */
     .load>.t{background:
       radial-gradient(circle at 18% 30%,#f59e0b 0 7px,transparent 8px),radial-gradient(circle at 42% 62%,#dc2626 0 6px,transparent 7px),
@@ -188,16 +153,7 @@
       radial-gradient(circle at 55% 40%,#ca8a04 0 6px,transparent 7px),radial-gradient(circle at 30% 80%,#4d7c0f 0 7px,transparent 8px),
       linear-gradient(115deg,transparent 46%,#7a4a22 46% 50%,transparent 50%),linear-gradient(60deg,transparent 60%,#7a4a22 60% 63%,transparent 63%),#5b3a1a}
     .load>.f,.load>.b,.load>.r,.load>.l{background:linear-gradient(#65a30d,#4d7c0f)}
-    .bed>.f,.bed>.b{background-image:repeating-linear-gradient(90deg,transparent 0 17px,rgba(0,0,0,.14) 17px 19px)}
-    .wheel{position:absolute;width:22px;height:22px;border-radius:50%;background:#1f2937;box-shadow:inset 0 0 0 3px #111827}
-    .wheel::after{content:'';position:absolute;inset:5px;border-radius:50%;
-      background:conic-gradient(#cbd5e1 0 25%,#94a3b8 0 50%,#cbd5e1 0 75%,#94a3b8 0);animation:spin .5s linear infinite}
-    .stick{position:absolute;width:3px;height:16px;border-radius:2px;background:#7a4a22;transform-origin:bottom center}
-    .float-leaf{position:absolute;z-index:1;color:#f59e0b;opacity:.9;animation:leafSpin 7s ease-in-out infinite;transform-style:preserve-3d}
-    .float-leaf.l2{color:#ef4444;animation-duration:9s;animation-delay:-3s}
-    .float-leaf.l3{color:#fbbf24;animation-duration:8s;animation-delay:-5s}
     @keyframes leafSpin{0%{transform:translate3d(0,0,0) rotate3d(1,1,0,0deg)}50%{transform:translate3d(-8px,10px,0) rotate3d(1,1,0,180deg)}100%{transform:translate3d(0,0,0) rotate3d(1,1,0,360deg)}}
-
     /* ---------- Forms ---------- */
     .field{margin-bottom:18px}
     .label{display:block;font-size:13px;font-weight:800;color:var(--ink-2);margin-bottom:7px}
@@ -210,12 +166,7 @@
     .select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1.5l5 5 5-5' stroke='%23888' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:40px}
     .select option{background:var(--surface-solid);color:var(--ink)}
     .textarea{min-height:90px;resize:vertical}
-    .grid-2{display:grid;grid-template-columns:1fr;gap:0 14px}
-    @media (min-width:560px){.grid-2{grid-template-columns:1fr 1fr}}
-
-    .stepper{display:flex;align-items:center;gap:8px}
-    .stepper input{flex:1;min-width:0;text-align:center;font-size:20px;font-weight:800;-moz-appearance:textfield}
-    .stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+    @media (min-width:560px){}
     .key{width:50px;height:50px;border-radius:var(--r-md,14px);border:1px solid var(--line-2);background:var(--surface-solid);color:var(--brand);font-size:22px;font-weight:700;cursor:pointer;
       box-shadow:0 4px 0 var(--line-2),0 8px 14px -6px rgba(0,0,0,.2);transition:transform .08s,box-shadow .08s}
     .key:active{transform:translateY(4px);box-shadow:0 0 0 var(--line-2)}
@@ -243,16 +194,7 @@
     .kind.on b{color:var(--cd)}
     :root[data-theme="dark"] .kind.on b{color:var(--c)}
     .kind.on .tick{transform:scale(1)}
-    .kind-off{display:flex;align-items:center;gap:12px;width:100%;margin-top:10px;padding:10px 14px 10px 10px;text-align:left;
-      border:2px dashed var(--line-2);border-radius:var(--r-lg,20px);background:var(--surface-2);cursor:not-allowed;color:var(--ink-2)}
-    .kind-off .art{width:46px;height:46px;flex:none;border-radius:var(--r-md,14px);display:grid;place-items:center;background:var(--surface-solid);filter:grayscale(1);opacity:.75}
-    .kind-off .art svg{width:32px;height:32px}
-    .kind-off .txt{display:flex;flex-direction:column;gap:3px;min-width:0}
-    .kind-off b{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:15px;font-weight:800;color:var(--ink-3)}
-    .kind-off small{font-size:12.5px;font-weight:600;color:var(--ink-3);line-height:1.3}
-    .kind-off small strong{color:var(--ink-2)}
     .off-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:var(--r-pill,999px);background:var(--line);color:var(--ink-3);font-size:11px;font-weight:800}
-    .kind-off.nudge{animation:shake .35s}
     @media (max-width:440px){
       .kind-grid{gap:7px}
       .kind{padding:12px 4px 10px;gap:6px;border-radius:var(--r-md,14px)}
@@ -267,7 +209,6 @@
     .note-box svg{color:var(--brand);margin-top:1px}
     .pill.kind{margin-left:0;background:var(--leaf-soft);color:var(--leaf-2)}
     .pill.kind::before{display:none}
-    .quick{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
     /* Adrešu meklētājs */
     .combo{position:relative}
     .combo-ic{position:absolute;left:14px;top:16px;color:var(--ink-3);pointer-events:none;z-index:1}
@@ -292,11 +233,7 @@
     .bag-pick button.big{color:var(--leaf-2)}
     .bag-pick button.on{background:var(--brand);border-color:var(--brand-dark);color:#fff;box-shadow:0 4px 0 var(--brand-dark)}
     @media (max-width:520px){.bag-pick{grid-template-columns:repeat(4,1fr)}.bag-pick button.big{grid-column:span 2}}
-    .bags-ro{cursor:default;caret-color:transparent;user-select:none;-webkit-user-select:none}
-    .bags-ro:focus{border-color:var(--line-2);box-shadow:inset 0 2px 3px rgba(0,0,0,.04);background:var(--surface-2)}
-    .quick button{flex:1 0 auto;padding:6px 8px;text-align:center}
-    @media (max-width:360px){.quick{gap:4px}.quick button{padding:5px 5px;font-size:12px}}
-    .quick .big-chip{border-color:var(--leaf);color:var(--leaf-2);background:var(--leaf-soft)}
+    @media (max-width:360px){}
     /* Ātrie komentāri */
     .shortcuts{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:9px}
     .sc{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:7px 12px;border-radius:var(--r-pill,999px);border:1.5px solid var(--line-2);background:var(--surface-2);
@@ -307,9 +244,6 @@
     .sc.main::before{display:none}
     .sc.on{background:var(--brand);border-color:var(--brand);color:#fff}
     .sc.on::before{content:'✓';color:#fff;display:inline}
-    .quick button{border:1px solid var(--line-2);background:var(--surface-2);border-radius:var(--r-pill,999px);padding:5px 12px;font-size:13px;font-weight:700;color:var(--ink-2);cursor:pointer}
-    .quick button:hover{border-color:var(--brand);color:var(--brand)}
-
     /* Bildes lauks */
     .drop{position:relative}
     .drop input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
@@ -318,15 +252,10 @@
     .drop-empty .ic{width:46px;height:46px;border-radius:var(--r-md,14px);display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,#f59e0b,#ea580c);box-shadow:0 3px 0 #c2410c,0 8px 14px -6px rgba(234,88,12,.6)}
     .drop-empty b{display:block;font-size:14.5px}
     .drop-empty small{color:var(--ink-3);font-size:12.5px}
-    .drop-preview{display:none;position:relative;border-radius:var(--radius-sm);overflow:hidden;background:#000;box-shadow:var(--shadow-hi);transform:perspective(800px) rotateX(2deg)}
-    .drop-preview img{display:block;width:100%;max-height:280px;object-fit:cover}
-    .drop-preview .rm{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;cursor:pointer;display:grid;place-items:center;backdrop-filter:blur(6px)}
     .drop.has .drop-empty{display:none}
-    .drop.has .drop-preview{display:block;animation:pop .35s cubic-bezier(.3,1.5,.5,1)}
     @keyframes pop{from{transform:perspective(800px) rotateX(20deg) scale(.9);opacity:0}}
     .drop.busy .drop-empty{opacity:.6;pointer-events:none}
     .drop.busy .drop-empty b::after{content:' — apstrādā…';font-weight:500;color:var(--ink-3)}
-
     /* 3D pogas */
     .btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:54px;padding:0 22px;border-radius:var(--r-md,14px);border:0;font-weight:800;font-size:15.5px;cursor:pointer;transition:transform .1s,box-shadow .1s,filter .15s}
     .btn[disabled]{opacity:.6;cursor:not-allowed}
@@ -336,53 +265,13 @@
     .btn-primary:active:not([disabled]){transform:translateY(5px);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 0 0 var(--brand-dark),0 4px 10px -4px rgba(15,107,92,.5)}
     .btn-block{width:100%}
     .spinner{width:18px;height:18px;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
-
     /* ---------- Statistika ---------- */
     .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:14px}
     @media (min-width:600px){.stats{grid-template-columns:repeat(4,1fr)}}
     .stat{padding:14px 16px 16px;overflow:hidden}
     .stat .badge{width:36px;height:36px;border-radius:var(--r-sm,10px);display:grid;place-items:center;color:#fff;margin-bottom:10px}
-    .b-all{background:linear-gradient(145deg,#64748b,#334155);box-shadow:0 3px 0 #1e293b}
-    .b-pend{background:linear-gradient(145deg,#fbbf24,#d97706);box-shadow:0 3px 0 #92400e}
-    .b-done{background:linear-gradient(145deg,#34d399,#059669);box-shadow:0 3px 0 #065f46}
-    .b-m3{background:linear-gradient(145deg,#2bb9a3,#0f6b5c);box-shadow:0 3px 0 #094a40}
     .stat .k{font-size:11.5px;font-weight:800;color:var(--ink-3);text-transform:uppercase;letter-spacing:.05em}
     .stat .v{font-size:27px;font-weight:800;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums}
-
-    .sia-card{padding:16px 18px;margin-bottom:16px}
-    .sia-card h4{margin:0 0 12px;font-size:14px;font-weight:800;display:flex;align-items:center;gap:8px}
-    .sia-row{display:grid;grid-template-columns:minmax(80px,32%) 1fr auto;align-items:center;gap:10px;margin-bottom:9px;font-size:13.5px}
-    .sia-row:last-child{margin-bottom:0}
-    .sia-row .n{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    .sia-row .bar{height:12px;border-radius:var(--r-pill,999px);background:var(--surface-2);border:1px solid var(--line);overflow:hidden}
-    .sia-row .bar span{display:block;height:100%;border-radius:var(--r-pill,999px);background:linear-gradient(90deg,#f59e0b,#ea580c);box-shadow:inset 0 -2px 0 rgba(0,0,0,.15),inset 0 2px 0 rgba(255,255,255,.3);width:0;transition:width 1s cubic-bezier(.2,.8,.2,1)}
-    .sia-row .m{font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink-2)}
-
-    /* Izvests pa mēnešiem */
-    .month-card{padding:16px 18px;margin-bottom:16px}
-    .month-card h4{margin:0 0 4px;font-size:14px;font-weight:800;display:flex;align-items:center;gap:8px}
-    .month-card .hint{margin:0;font-size:12.5px;color:var(--ink-3)}
-    .mchart{display:flex;align-items:flex-end;gap:6px;height:190px;padding:26px 2px 0;overflow-x:auto;scrollbar-width:thin}
-    .mcol{flex:1 0 34px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;cursor:default}
-    .mcol .val{font-size:11.5px;font-weight:800;color:var(--ink-2);margin-bottom:5px;white-space:nowrap;font-variant-numeric:tabular-nums}
-    .mcol .bar3d{position:relative;width:100%;max-width:44px;min-height:3px;height:0;border-radius:var(--r-sm,10px) var(--r-sm,10px) 4px 4px;
-      background:linear-gradient(180deg,#2bb9a3,#0f6b5c);
-      box-shadow:inset -7px 0 0 rgba(0,0,0,.16),inset 0 3px 0 rgba(255,255,255,.35),0 6px 12px -6px rgba(15,107,92,.6);
-      transition:height .9s cubic-bezier(.2,.8,.2,1)}
-    .mcol.zero .bar3d{background:var(--line-2);box-shadow:none}
-    .mcol.now .bar3d{background:linear-gradient(180deg,#fbbf24,#ea580c);box-shadow:inset -7px 0 0 rgba(0,0,0,.16),inset 0 3px 0 rgba(255,255,255,.4),0 6px 12px -6px rgba(234,88,12,.6)}
-    .mcol .lbl{margin-top:7px;font-size:11.5px;font-weight:800;color:var(--ink-3);white-space:nowrap}
-    .mcol.now .lbl{color:var(--leaf-2)}
-    .mtable{margin-top:14px;border-top:1px solid var(--line)}
-    .mrow{display:grid;grid-template-columns:1fr 64px 64px 78px;gap:8px;align-items:center;padding:10px 2px;border-bottom:1px solid var(--line);font-size:13.5px;font-variant-numeric:tabular-nums}
-    .mrow > span:not(:first-child){text-align:right}
-    .mrow.head{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-3);padding-top:12px}
-    .mrow .mn{font-weight:800}
-    .mrow .m3{font-weight:800;color:var(--brand)}
-    .mrow.total{border-bottom:0;font-weight:800;background:var(--surface-2);border-radius:var(--r-sm,10px);padding:11px 8px;margin-top:6px}
-    .mrow.total .m3{color:var(--ink)}
-    .mtoggle{margin-top:10px;width:100%;padding:10px;border:0;border-radius:var(--r-sm,10px);background:var(--brand-soft);color:var(--brand);font-weight:800;cursor:pointer}
-
     .toolbar{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
     @media (min-width:600px){.toolbar{flex-direction:row;align-items:center}}
     .search{position:relative;flex:1}
@@ -391,7 +280,6 @@
     .seg{display:flex;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-md,14px);padding:4px;gap:2px}
     .seg button{flex:1;border:0;background:none;min-height:44px;padding:9px 14px;border-radius:var(--r-sm,10px);font-weight:800;font-size:13px;color:var(--ink-3);cursor:pointer;white-space:nowrap;transition:.2s}
     .seg button.on{background:var(--surface-solid);color:var(--ink);box-shadow:0 2px 0 var(--line-2),0 4px 10px -4px rgba(0,0,0,.15)}
-
     /* ---------- Kartītes ---------- */
     .list{display:flex;flex-direction:column;gap:14px}
     .task{overflow:hidden;content-visibility:auto;contain-intrinsic-size:auto 220px}
@@ -399,13 +287,6 @@
     @keyframes cardIn{from{opacity:0;transform:perspective(1000px) rotateX(-12deg) translateY(16px)}}
     .more-btn{display:block;width:100%;margin-top:14px;padding:14px;border-radius:var(--r-md,14px);border:1px dashed var(--line-2);background:var(--surface);color:var(--brand);font-weight:800;cursor:pointer}
     .task::before{content:'';position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(180deg,#fbbf24,#d97706)}
-    .task.is-done::before{background:linear-gradient(180deg,#34d399,#059669)}
-    .tilt{transition:transform .25s ease,box-shadow .25s ease}
-    .tilt.tilting{will-change:transform;transition:transform .08s linear,box-shadow .25s ease}
-    .tilt:hover{box-shadow:var(--shadow-hi)}
-    .tilt .glare{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(400px circle at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.22),transparent 45%);z-index:2}
-    .tilt:hover .glare{opacity:1}
-
     .task-top{display:flex;align-items:flex-start;gap:12px;padding:16px 18px 12px 22px}
     .task-top .addr{font-size:17px;font-weight:800;letter-spacing:-.015em;margin:0}
     .task-top .sub{font-size:12.5px;color:var(--ink-3);margin-top:3px;font-variant-numeric:tabular-nums}
@@ -413,7 +294,6 @@
     .pill::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor}
     .pill.pending{background:var(--amber-soft);color:var(--amber)}
     .pill.done{background:var(--green-soft);color:var(--green)}
-
     .meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 18px 14px 22px}
     .meta-item{display:flex;gap:10px;align-items:center}
     .meta-item .mi{width:32px;height:32px;border-radius:var(--r-sm,10px);display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--line);color:var(--ink-2)}
@@ -425,9 +305,6 @@
     .chip-link{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:8px 12px;border-radius:var(--r-sm,10px);background:var(--brand-soft);color:var(--brand);text-decoration:none;font-weight:800;font-size:13px;box-shadow:0 2px 0 rgba(15,107,92,.18);transition:transform .1s}
     .chip-link:active{transform:translateY(2px);box-shadow:none}
     .chip-link.map{background:var(--leaf-soft);color:var(--leaf-2);box-shadow:0 2px 0 rgba(194,65,12,.18)}
-
-    .done-block{border-top:1px dashed var(--line-2);background:linear-gradient(var(--green-soft),transparent 80%);padding-top:14px}
-
     .complete{border-top:1px solid var(--line);background:var(--surface-2)}
     .complete summary{list-style:none;cursor:pointer;padding:15px 18px 15px 22px;display:flex;align-items:center;gap:10px;font-weight:800;color:var(--brand)}
     .complete summary::-webkit-details-marker{display:none}
@@ -436,7 +313,6 @@
     .complete[open] .body{animation:unfold .35s cubic-bezier(.2,.8,.2,1)}
     @keyframes unfold{from{opacity:0;transform:perspective(700px) rotateX(-20deg);transform-origin:top}}
     .complete .body{padding:4px 18px 20px 22px}
-
     /* ---------- Statistika ---------- */
     .stat-filters{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
     .export-btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:50px;margin-bottom:14px;padding:0 18px;border-radius:var(--r-md,14px);
@@ -473,35 +349,8 @@
     .ycol .bar.stack span{display:block;width:100%;background:var(--c);box-shadow:inset -4px 0 0 rgba(0,0,0,.12)}
     .ycol .bar.solid{background:linear-gradient(180deg,color-mix(in srgb,var(--c) 75%,#fff),var(--c));box-shadow:inset 0 2px 0 rgba(255,255,255,.3),inset -4px 0 0 rgba(0,0,0,.12),0 3px 0 var(--cd)}
     .ycol.sel .bar.stack{outline:3px solid #f59e0b;outline-offset:2px}
-    .legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:-6px 0 6px;font-size:12px;font-weight:700;color:var(--ink-2)}
-    .legend span{display:inline-flex;align-items:center;gap:6px}
-    .legend i{width:10px;height:10px;border-radius:3px;background:var(--c)}
-    .kinds{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-    .kgroup{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:16px 2px 8px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-2)}
-    .kgroup:first-of-type{margin-top:0}
-    .kgroup span:last-child{text-transform:none;letter-spacing:0;color:var(--ink-3);font-variant-numeric:tabular-nums;white-space:nowrap}
-    .kstat{position:relative;padding:14px 12px 12px;border-radius:var(--r-lg,20px);border:2px solid var(--line);background:var(--surface-2);cursor:pointer;text-align:left;
-      transition:border-color .2s,background .2s,transform .08s;min-width:0}
-    .kstat:active{transform:scale(.98)}
-    .kstat.on{border-color:var(--c);background:var(--cs)}
-    .kstat .kh{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;color:var(--ink)}
-    .kstat .kh .dot{width:30px;height:30px;border-radius:var(--r-sm,10px);display:grid;place-items:center;background:var(--cs);flex:none}
-    .kstat.on .kh .dot{background:var(--surface-solid)}
-    .kstat .kh .dot svg{width:22px;height:22px}
-    .kstat .km{margin-top:10px;font-size:22px;font-weight:800;letter-spacing:-.02em;color:var(--cd);font-variant-numeric:tabular-nums}
-    :root[data-theme="dark"] .kstat .km{color:var(--c)}
-    .kstat .km small{font-size:13px;font-weight:700;color:var(--ink-3)}
-    .kstat .kl{margin-top:2px;font-size:12px;font-weight:600;color:var(--ink-3)}
-    .kstat .share{height:7px;border-radius:var(--r-pill,999px);background:var(--line);margin-top:9px;overflow:hidden}
-    .kstat .share span{display:block;height:100%;background:var(--c);border-radius:var(--r-pill,999px)}
     @media (max-width:440px){
-      .kinds{gap:7px}
-      .kstat{padding:10px 8px}
-      .kstat .kh{flex-direction:column;align-items:flex-start;gap:5px;font-size:14px}
-      .kstat .km{font-size:18px;margin-top:6px}
-      .kstat .kl{font-size:11px}
     }
-
     .tbl-wrap{overflow-x:auto;margin:0 -4px}
     .tbl{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
     .tbl th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-3);font-weight:800;text-align:right;padding:8px 6px;border-bottom:1px solid var(--line-2);white-space:nowrap}
@@ -513,49 +362,21 @@
     .tbl tr.sel td{background:var(--leaf-soft)}
     .tbl tfoot td{border-bottom:0;border-top:2px solid var(--line-2);font-weight:800}
     .tbl .m3{color:var(--brand)}
-
-    .addr-list{display:flex;flex-direction:column;gap:10px}
-    .addr-row{padding:12px 14px;border:1px solid var(--line);border-radius:var(--r-md,14px);background:var(--surface-2)}
-    .addr-row .top{display:flex;align-items:baseline;gap:10px}
-    .addr-row .rank{width:24px;height:24px;flex:none;border-radius:var(--r-xs,7px);display:grid;place-items:center;font-size:12px;font-weight:800;background:var(--surface-solid);border:1px solid var(--line-2);color:var(--ink-2)}
-    .addr-row:nth-child(1) .rank{background:linear-gradient(145deg,#fbbf24,#d97706);color:#fff;border:0;box-shadow:0 2px 0 #92400e}
-    .addr-row:nth-child(2) .rank{background:linear-gradient(145deg,#cbd5e1,#94a3b8);color:#fff;border:0;box-shadow:0 2px 0 #64748b}
-    .addr-row:nth-child(3) .rank{background:linear-gradient(145deg,#f0b27a,#b45309);color:#fff;border:0;box-shadow:0 2px 0 #7c2d12}
-    .addr-row .name{font-weight:800;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    .addr-row .big{font-weight:800;color:var(--brand);font-variant-numeric:tabular-nums;white-space:nowrap}
-    .addr-row .abar{height:8px;border-radius:var(--r-pill,999px);background:var(--surface-solid);border:1px solid var(--line);margin:9px 0 8px;overflow:hidden}
-    .addr-row .abar span{display:block;height:100%;border-radius:var(--r-pill,999px);background:linear-gradient(90deg,var(--brand-2),var(--brand));transition:width .8s cubic-bezier(.2,.8,.2,1)}
-    .addr-row .chips{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--ink-2)}
-    .addr-row .chips b{color:var(--ink)}
-    .addr-row .chips.kinds{margin-top:6px}
     .drag-over{outline:3px dashed var(--brand)!important;outline-offset:3px;background:color-mix(in srgb,var(--brand) 8%,transparent)!important;border-radius:var(--r-md,14px)}
     .cdone{margin-top:14px}.cdone summary{cursor:pointer;list-style:none;padding:4px 0;display:flex;flex-wrap:wrap;gap:6px;align-items:baseline}.cdone summary::-webkit-details-marker{display:none}
     .cdone .mut{color:var(--ink-3);font-size:13px}
     .cdone-row{padding:12px 0;border-top:1px solid var(--line)}.cdone-row .t{display:flex;flex-direction:column;gap:2px;margin-bottom:8px}.cdone-row .t small{color:var(--ink-3);font-size:12.5px}
-    .addr-row .chips.prev{margin-top:4px;color:var(--ink-3)}
-    .addr-row .chips .yr{font-weight:800;color:var(--ink-3);min-width:34px}
-    .cmp-tot b.py{font-size:inherit;font-weight:800;color:var(--ink)}
     .dz{display:inline-block;padding:1px 8px;border-radius:var(--r-pill,999px);font-size:12px;font-weight:800;background:var(--surface-solid);color:var(--ink-2);white-space:nowrap}
     .dz.up{background:#fde8e1;color:#b4401f}.dz.down{background:#dff3e8;color:#17784a}
     :root[data-theme="dark"] .dz.up{background:rgba(244,114,82,.18);color:#ffab91}:root[data-theme="dark"] .dz.down{background:rgba(34,197,94,.16);color:#86efac}
-    .cmp-card .live{font-size:12px;font-weight:800;color:#d92d20;margin-left:6px}
-    .cmp-tot{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 10px}
-    .cmp-tot>div{padding:12px 14px;border-radius:var(--r-md,14px);background:var(--surface-2);border:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
-    .cmp-tot .k{font-size:12px;color:var(--ink-3);font-weight:700}.cmp-tot b{font-size:24px;font-weight:800}.cmp-tot small{font-size:12.5px;color:var(--ink-2)}
-    .cmp-tot .dz{align-self:flex-start;margin-top:4px}
-    .cmp-tbl{width:100%}@media (max-width:520px){.cmp-tbl{font-size:12.5px}.cmp-tbl th,.cmp-tbl td{padding-left:4px!important;padding-right:4px!important}.cmp-tbl th small{white-space:normal!important}.cmp-tbl i.kd{display:none!important}}.cmp-tbl th small{display:block;font-size:11px;font-weight:600;color:var(--ink-3);white-space:nowrap}.addr-row .chips.fy{padding-left:48px}.cmp-tbl td small{display:block;font-size:12px;color:var(--ink-3)}.cmp-tbl td b{white-space:nowrap}
-    .cmp-tbl i.kd{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:6px}
-    .addr-row .chips.kinds i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:1px}
-    .addr-row .chips.kinds small{font-size:inherit;color:var(--ink-3,var(--ink-2))}
+    @media (max-width:520px){}
     .addr-search{margin-bottom:12px}
-
     /* ---------- Stāvokļi ---------- */
     .empty{text-align:center;padding:44px 20px;color:var(--ink-2)}
     .empty .ic{width:64px;height:64px;margin:0 auto 14px;border-radius:var(--r-lg,20px);display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,var(--brand-2),var(--brand-dark));box-shadow:0 5px 0 var(--brand-dark),0 14px 24px -8px rgba(15,107,92,.5);transform:rotate(-6deg)}
     .empty b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
     .skel{height:150px;border-radius:var(--radius);background:linear-gradient(90deg,var(--surface-2) 0%,var(--surface) 50%,var(--surface-2) 100%);background-size:200% 100%;animation:shimmer 1.2s infinite;border:1px solid var(--line)}
     @keyframes shimmer{to{background-position:-200% 0}}
-
     .lock{max-width:370px;margin:10px auto 0;padding:30px 24px;text-align:center}
     .lock .ic{width:68px;height:68px;margin:0 auto 16px;border-radius:var(--r-xl,28px);display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,#fbbf24,#d97706);box-shadow:0 5px 0 #92400e,0 16px 26px -8px rgba(217,119,6,.55);animation:lockFloat 3s ease-in-out infinite}
     @keyframes lockFloat{50%{transform:translateY(-5px) rotateY(18deg)}}
@@ -567,7 +388,6 @@
     .ai-btn small{display:block;color:var(--ink-2);font-size:12.5px;margin-top:1px}
     .ai-btn.busy{opacity:.6;pointer-events:none}
     .ai-btn.busy b{animation:aiPulse 1s ease-in-out infinite}
-    .ai-spark{font-size:20px;line-height:1}
     @keyframes aiPulse{50%{opacity:.45}}
     .ai-note{margin-top:10px;padding:9px 12px;border-radius:var(--r-md,14px);font-size:13.5px;line-height:1.45;background:rgba(124,58,237,.08);border:1px solid rgba(124,58,237,.25);color:var(--ink);display:block}
     .ai-note[hidden]{display:none}
@@ -575,14 +395,10 @@
     .ai-note.warn{background:rgba(245,158,11,.13);border-color:rgba(217,119,6,.35)}
     .ai-note .spinner{width:12px;height:12px;vertical-align:-1px}
     .ai-fix{margin-left:6px;border:0;border-radius:var(--r-pill,999px);padding:4px 11px;background:var(--brand);color:#fff;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
-    .ai-card h4{display:flex;align-items:center;gap:8px}
     .ai-ask{display:flex;gap:8px}
     .ai-ask .input{flex:1;min-width:0}
     .ai-ask .btn{flex:none;width:auto;padding:0 16px}
     .ai-answer{margin-top:10px;padding:12px 14px;border-radius:var(--r-md,14px);background:rgba(124,58,237,.07);border:1px solid rgba(124,58,237,.2);font-size:14px;line-height:1.5;white-space:pre-wrap}
-    .fc-nums{display:flex;gap:28px;margin-top:4px}
-    .fc-nums b{display:block;font-size:26px;font-weight:800}
-    .fc-nums small{color:var(--ink-2);font-size:12.5px}
     .lock .input.pin-user{letter-spacing:0;font-size:17px;font-weight:700}
     .who{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:13.5px;font-weight:700;color:var(--ink-2)}
     .who span{display:inline-flex;align-items:center;gap:6px}
@@ -591,7 +407,6 @@
     .lock .pin-rem input{width:20px;height:20px;accent-color:var(--brand)}
     .shake{animation:shake .4s}
     @keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
-
     /* ---------- Paziņojumi ---------- */
     .toasts{position:fixed;left:0;right:0;bottom:22px;display:flex;flex-direction:column;align-items:center;gap:8px;z-index:60;pointer-events:none;padding:0 16px}
     .toast{display:flex;align-items:center;gap:10px;max-width:440px;width:100%;padding:14px 16px;border-radius:var(--r-md,14px);background:#17201d;color:#fff;font-weight:700;font-size:14px;box-shadow:0 4px 0 #0b100e,0 18px 36px -10px rgba(0,0,0,.45);animation:toastIn .35s cubic-bezier(.3,1.4,.5,1);pointer-events:auto}
@@ -600,10 +415,7 @@
     .toast.out{animation:toastOut .25s ease forwards}
     @keyframes toastIn{from{opacity:0;transform:perspective(600px) rotateX(-50deg) translateY(20px)}}
     @keyframes toastOut{to{opacity:0;transform:translateY(16px) scale(.96)}}
-
     @media (max-width:420px){
-      .hero h2{font-size:21px}
-      .scene{transform:scale(.74);margin:0 -16px 0 -10px}
       .tab{font-size:12px;gap:4px;padding:10px 2px}
       .tab svg{display:none}
       .tab .count{min-width:18px;height:18px;padding:0 5px;font-size:11px}
@@ -626,14 +438,13 @@
     .photo-body iframe{display:block;width:100%;height:min(68vh,560px);border:0;background:#0b0f0d}
     .photo-body p{margin:0;padding:28px 20px}
     .photo-body a{color:#5eead4;font-weight:800}
-
     /* ---------- Animācija pēc nosūtīšanas / izpildes apstiprināšanas ---------- */
     .fx{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:20px;background:rgba(10,14,12,.32);
       -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);animation:fadeIn .2s ease;cursor:pointer}
     .fx[hidden]{display:none}
     .fx.out{animation:fxOut .25s ease forwards}
     @keyframes fxOut{to{opacity:0}}
-    .fx-card{width:100%;max-width:272px;padding:22px 20px 26px;text-align:center;border-radius:var(--r-xl,28px);font-family:-apple-system,'SF Pro Display','SF Pro Text',BlinkMacSystemFont,'Manrope',system-ui,sans-serif;
+    .fx-card{width:100%;max-width:272px;padding:22px 20px 26px;text-align:center;border-radius:var(--r-xl,28px);font-family:inherit;
       background:var(--g-sheen,none),var(--g-pop,var(--surface-solid));border:1px solid var(--g-brd,var(--line-2));
       box-shadow:var(--g-shadow,var(--shadow-hi)),0 30px 60px -20px rgba(0,0,0,.45);
       -webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);
@@ -670,21 +481,13 @@
     .fx-truck .hub{fill:var(--g-pop,var(--surface-solid))}
     .fx-speed{stroke:var(--ink-3);stroke-width:4;stroke-linecap:round;opacity:0;animation:fxSpeed .6s .1s ease-out forwards}
     @keyframes fxSpeed{0%{opacity:0;transform:translateX(-30px)}35%{opacity:.7}100%{opacity:0;transform:translateX(26px)}}
-    .fx-disc{fill:#34c759;transform-box:fill-box;transform-origin:center;transform:scale(0);animation:fxSpring .6s 1.1s cubic-bezier(.3,.9,.4,1) forwards}
+    .fx-disc{fill:var(--brand);transform-box:fill-box;transform-origin:center;transform:scale(0);animation:fxSpring .6s 1.1s cubic-bezier(.3,.9,.4,1) forwards}
     .fx-done .fx-check{stroke:#fff;animation-delay:1.4s}
-    .fx-done .fx-ripple{stroke:#34c759;--at:1.45s}
-
+    .fx-done .fx-ripple{stroke:var(--brand);--at:1.45s}
     /* ---------- Jaunās funkcijas: lielgabarīts, steidzami, bildes, dialogi, maršruts ---------- */
     .kind-grid,.kinds{grid-template-columns:repeat(4,1fr)}
     .kind[data-k=bulky]{--c:#64748b;--cs:#eef1f5;--cd:#475569}
-    .kind.is-off{opacity:.62;cursor:not-allowed;border-style:dashed;border-color:var(--line-2);box-shadow:none;background:var(--surface-2)}
-    .kind.is-off .art{filter:grayscale(1)}
-    .kind.is-off .tick{display:none}
-    .kind.is-off b,.kind.is-off small{color:var(--ink-3)}
     .kind em{display:none}
-    .kind.is-off em{display:inline-block;margin-top:5px;padding:2px 8px;border-radius:var(--r-pill,999px);background:var(--line);color:var(--ink-2);font-style:normal;font-size:10.5px;font-weight:800;white-space:nowrap}
-    .kind.is-off.nudge{animation:shake .35s}
-    .kinds.k3{grid-template-columns:repeat(3,1fr)}
     .kind-grid{grid-auto-rows:1fr}
     .kind-grid .kind{height:100%;box-sizing:border-box}
     .help{position:fixed;inset:0;z-index:86;display:grid;place-items:center;padding:14px;background:rgba(10,14,12,.38);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);animation:fadeIn .2s ease}
@@ -727,8 +530,6 @@
     :root[data-theme="dark"] .tag.urgent,:root[data-theme="dark"] .tag.w3{color:#fca5a5}
     :root[data-theme="dark"] .tag.w2{color:#fcd34d}
     .task.is-urgent::before{background:linear-gradient(180deg,#f87171,#b91c1c)}
-    .task.is-cancelled::before{background:var(--line-2)}
-    .task.is-cancelled .addr{text-decoration:line-through;color:var(--ink-3)}
     .pill.cancelled{background:var(--surface-2);color:var(--ink-3)}
     button.chip-link{font-family:inherit;cursor:pointer;border:0}
     .chip-link.ghost{background:var(--surface-2);color:var(--ink-2);box-shadow:none}
@@ -742,12 +543,6 @@
     .thumb .rm{position:absolute;top:5px;right:5px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(0,0,0,.62);color:#fff;cursor:pointer;display:grid;place-items:center}
     .photo-nav{display:flex;align-items:center;justify-content:center;gap:14px;padding:0 10px 10px;font-weight:800;font-size:14px;color:var(--ink-2)}
     .photo-nav[hidden]{display:none}
-    .route-btn{display:flex;align-items:center;justify-content:center;gap:9px;min-height:50px;margin-bottom:14px;padding:0 18px;border-radius:var(--r-pill,999px);text-decoration:none;font-weight:800;font-size:14.5px;
-      color:var(--leaf-2);background:var(--leaf-soft);border:1px solid var(--leaf);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 8px 18px -10px rgba(194,65,12,.5);transition:transform .1s}
-    .route-btn:active{transform:scale(.98)}
-    .route-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-bottom:14px}
-    .route-row .route-btn{margin:0}
-    .route-btn.busy{opacity:.7;pointer-events:none}
     .sort-seg{margin-bottom:8px}
     .sort-seg button{display:inline-flex;align-items:center;justify-content:center;gap:6px}
     .sort-seg svg{width:15px;height:15px}
@@ -774,25 +569,6 @@
     .leaflet-popup-content-wrapper{border-radius:var(--r-lg,20px)}
     .task.flash{animation:flashCard 1.4s ease}
     @keyframes flashCard{0%,100%{box-shadow:var(--shadow)}25%{box-shadow:0 0 0 4px var(--brand),var(--shadow)}}
-    .od-card{margin-bottom:14px;border-left:4px solid #dc2626}
-    .od-card.ok{border-left-color:#16a34a}
-    .od-h{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-weight:800;font-size:15px}
-    .od-h svg{width:16px;height:16px;color:#dc2626}
-    .od-card.ok .od-h svg{color:#16a34a}
-    .od-h small{font-weight:600;color:var(--ink-3);font-size:12.5px}
-    .od-n{background:#dc2626;color:#fff;border-radius:var(--r-pill,999px);padding:1px 9px;font-size:12.5px}
-    .od-people{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 6px}
-    .od-p{padding:5px 10px;border-radius:var(--r-pill,999px);background:var(--surface-2);font-size:12.5px;font-weight:700;color:var(--ink-2)}
-    .od-p b{color:#dc2626;margin-left:3px}
-    .od-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
-    .od-a{min-width:0}
-    .od-a b{display:block;font-size:14px;overflow-wrap:anywhere}
-    .od-a small{display:block;font-size:12px;color:var(--ink-3);font-weight:600}
-    .od-row .tag{flex:none}
-    .od-row[role=button]{cursor:pointer;border-radius:10px;margin:0 -8px;padding-left:8px;padding-right:8px;transition:background .15s}
-    .od-row[role=button]:hover{background:var(--line)}
-    .od-row[role=button]:focus-visible{outline:2px solid var(--accent,#0f6b5c);outline-offset:-2px}
-    .od-row[role=button] .od-a b{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
     .prob-note{margin:0 18px 14px 22px;padding:10px 12px;border-radius:var(--radius-sm);background:rgba(245,158,11,.13);border:1px solid rgba(217,119,6,.35);font-size:13.5px;line-height:1.4;color:#92400e}
     .prob-note b{display:block;font-size:12px;letter-spacing:.02em;margin-bottom:2px}
     .acc-note{margin:0 18px 14px 22px;padding:10px 12px;border-radius:var(--radius-sm);background:rgba(37,99,235,.08);border:1px solid rgba(37,99,235,.28);font-size:13.5px;line-height:1.45;color:var(--ink)}
@@ -820,17 +596,10 @@
     .due-row{display:flex;align-items:center;gap:8px;width:100%;padding:7px 0;border:0;border-top:1px solid var(--line);background:none;font:inherit;text-align:left;cursor:pointer;color:var(--ink)}
     .due-row span{flex:1;min-width:0;font-size:13.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .due-row .tag{flex:none}
-    .btn-warn{background:rgba(245,158,11,.14);color:#b45309;border:1px solid rgba(217,119,6,.35)}
-    :root[data-theme="dark"] .btn-warn{color:#fcd34d}
     .reasons{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
     .reasons label{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:var(--r-md,14px);border:1px solid var(--line-2);font-size:14.5px;font-weight:700;cursor:pointer}
     .reasons input{accent-color:#d97706;width:18px;height:18px}
     .reasons label:has(input:checked){border-color:#d97706;background:rgba(245,158,11,.1)}
-    .speed-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
-    .speed-grid div{padding:10px;border-radius:var(--r-md,14px);background:var(--surface-2);border:1px solid var(--line);text-align:center}
-    .speed-grid b{display:block;font-size:20px;font-weight:800;letter-spacing:-.02em}
-    .speed-grid small{font-size:11.5px;color:var(--ink-3);font-weight:700}
-    .is-hilite{animation:hilite 1.6s ease}
     @keyframes hilite{0%,40%{box-shadow:0 0 0 3px #d97706}100%{box-shadow:none}}
     #task-list #stats,#task-list #monthBox,#task-list #siaBox{display:none}
     #kindSeg.kind-grid{grid-template-columns:repeat(3,1fr)}
@@ -839,7 +608,6 @@
     .bulky-line .off-badge{margin-left:auto;flex:none}
     .bulky-line.nudge{animation:shake .35s}
     .photo-hint{margin:-2px 0 8px;font-size:12.5px;color:var(--ink-3)}
-    body.tab-carrier .hero{display:none}
     .carrier-bar{display:flex;gap:8px;align-items:stretch;margin-bottom:10px}
     .carrier-bar .kind-filter{flex:1;min-width:0;margin:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
     .carrier-bar .kind-filter::-webkit-scrollbar{display:none}
@@ -865,23 +633,9 @@
     #carrierContainer details.complete summary{min-height:50px}
     #tasksContainer .task:not(.open) .more{display:none}
     #tasksContainer .task .tap{cursor:pointer;-webkit-tap-highlight-color:transparent}
-    .tt-r{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex:none}
     .exp{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--surface-2);color:var(--ink-3);transition:transform .25s}
     .task.open .exp{transform:rotate(180deg)}
     .tl{display:flex;align-items:flex-start;margin:0 18px 14px 22px}
-    .tl-s{flex:1;position:relative;text-align:center;font-size:11.5px;font-weight:800;color:var(--ink-3);padding-top:17px;min-width:0;line-height:1.2}
-    .tl-s::before{content:'';position:absolute;top:2px;left:50%;width:11px;height:11px;margin-left:-5.5px;border-radius:50%;background:var(--surface-solid);border:2px solid var(--line-2);box-sizing:border-box;z-index:1}
-    .tl-s::after{content:'';position:absolute;top:6.5px;left:-50%;right:50%;height:2px;background:var(--line-2)}
-    .tl-s:first-child::after{display:none}
-    .tl-s.ok{color:var(--ink-2)}
-    .tl-s.ok::before{background:var(--brand);border-color:var(--brand)}
-    .tl-s.ok::after,.tl-s.warn::after,.tl-s.bad::after{background:var(--brand)}
-    .tl-s.warn{color:#b45309}
-    .tl-s.warn::before{background:#d97706;border-color:#d97706}
-    .tl-s.bad{color:#b91c1c}
-    .tl-s.bad::before{background:#dc2626;border-color:#dc2626}
-    .tl-s.now::before{border-color:var(--brand);box-shadow:0 0 0 4px var(--brand-soft)}
-    .tl-s small{display:block;margin-top:2px;font-weight:600;font-size:10.5px;color:var(--ink-3)}
     .mine-btn{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:var(--r-md,14px);border:1px solid var(--line-2);background:var(--surface-2);font:inherit;font-size:13.5px;font-weight:800;color:var(--ink-2);cursor:pointer;white-space:nowrap}
     .mine-btn.on{background:var(--brand);border-color:var(--brand);color:#fff}
     .list-tools{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
@@ -909,17 +663,12 @@
     .day-nums small{font-size:11px;font-weight:700;color:var(--ink-3)}
     .day-card details summary{cursor:pointer;font-size:12.5px;font-weight:800;color:var(--ink-3);margin-bottom:6px}
     .day-card li{font-size:13px;color:var(--ink-2);margin:3px 0}
-    .share-opts{display:flex;flex-direction:column;gap:8px;margin:4px 0 12px}
-    .share-opts .btn{justify-content:center}
-    .btn-wa{background:#25d366;color:#fff;border:0;text-decoration:none;display:flex;align-items:center}
+    .share-opts{display:grid;gap:10px;margin:14px 0}
     .share-text{width:100%;min-height:110px;font:inherit;font-size:13.5px}
     @media (max-width:560px){
       .thumbs,.tl,.prob-note,details.hist{margin-left:18px;margin-right:14px}
     }
-    .od-more{padding-top:8px;font-size:12.5px;color:var(--ink-3);font-weight:700}
     .copyright{margin:28px 0 6px;text-align:center;font-size:12px;font-weight:600;color:var(--ink-3);letter-spacing:.01em}
-    .route-info{margin:-6px 4px 14px;font-size:12.5px;font-weight:600;color:var(--ink-3)}
-    .route-btn small{font-weight:600;font-size:12.5px;opacity:.85}
     .export-row{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:14px}
     .export-row .export-btn{margin:0;width:100%}
     .export-btn.pdf{border-color:var(--brand);background:var(--brand-soft);color:var(--brand);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 8px 18px -10px rgba(15,107,92,.55)}
@@ -940,20 +689,16 @@
     .dlg-actions .btn{min-height:50px;padding:0 12px;font-size:15px}
     .btn-ghost{background:var(--surface-2);color:var(--ink);border:1px solid var(--line-2)}
     .btn-danger{color:#fff;background:linear-gradient(180deg,#f87171,#dc2626);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 10px 22px -10px rgba(220,38,38,.7)}
-
     /* ---------- Telefons ---------- */
     html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     button,a,label,summary,select,.combo-opt{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
     .app{overflow-x:clip}
-    .hero{min-height:0}   /* 3D mašīnīte noņemta — hero vairs nav jābūt augstam */
+       /* 3D mašīnīte noņemta — hero vairs nav jābūt augstam */
     .combo-clear[hidden]{display:none}
-    .hero .pending-line i{flex:none}
     .task-top>div{flex:1;min-width:0}
     .task-top .addr{overflow-wrap:anywhere}
     /* Skārienekrānos "hover" efekti nepaliek ieslēgti pēc pieskāriena */
     @media (hover:none){
-      .tilt:hover{box-shadow:var(--shadow)}
-      .tilt:hover .glare{opacity:0}
       .icon-btn:hover{color:var(--ink-2)}
       .drop-empty:hover{border-color:var(--line-2);background:var(--surface-2)}
       .btn-primary:hover{filter:none}
@@ -965,7 +710,6 @@
       /* 16px ievades laukos — iPhone vairs nepietuvina lapu, kad sāk rakstīt */
       .input,.select,.textarea{font-size:16px}
       .lock .input{font-size:22px}
-
       /* Kompaktāka augšējā josla */
       .topbar-inner{padding:9px 12px}
       .brand-row{gap:10px}
@@ -974,7 +718,6 @@
       .brand-text h1{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
       .brand-text p{font-size:12px}
       .icon-btn{width:42px;height:42px}
-
       /* Cilnes — apakšā, īkšķa sasniedzamībā */
       .tabs{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));margin:0;z-index:50;
         border-radius:var(--r-lg,20px);background:var(--surface-solid);border:1px solid var(--line-2);
@@ -987,10 +730,6 @@
       .app:has(main input:not([type=file]):focus, main textarea:focus) .tabs{transform:translateY(calc(100% + 30px));opacity:0;pointer-events:none}
       main{padding:14px 12px calc(104px + env(safe-area-inset-bottom,0px))}
       .toasts{bottom:calc(92px + env(safe-area-inset-bottom,0px));padding:0 12px}
-
-      /* Saturs */
-      .hero{padding:16px;min-height:122px;margin-bottom:14px;border-radius:var(--r-lg,20px);gap:10px}
-      .hero .pending-line{font-size:12.5px;padding:6px 11px}
       .view-head{margin-bottom:12px}
       .view-head h2{font-size:19px}
       .panel{padding:16px}
@@ -999,7 +738,6 @@
       .stats{gap:10px}
       .stat{padding:12px 14px 14px}
       .stat .v{font-size:24px}
-
       /* Lielāki pieskāriena laukumi */
       .sc{min-height:40px;padding:8px 13px}
       .seg button{min-height:42px;padding:9px 6px}
@@ -1013,9 +751,6 @@
       .kind-filter button,#filterSeg button{flex:1 0 auto;padding-left:10px;padding-right:10px}
       #carrierKindSeg{flex-wrap:nowrap}
       #carrierKindSeg button{flex:1 0 auto;padding-left:10px;padding-right:10px}
-      .addr-row .name{white-space:normal;overflow-wrap:anywhere}
-      .mtoggle{min-height:44px}
-
       /* Kartītes */
       .list{gap:12px}
       .task-top{padding:14px 14px 10px 18px;gap:10px}
@@ -1025,11 +760,9 @@
       .links{padding:0 14px 14px 18px}
       .complete summary{padding:16px 14px 16px 18px}
       .complete .body{padding:4px 14px 18px 18px}
-
       /* Tabulas */
       .tbl{font-size:13px}
       .tbl th,.tbl td{padding:9px 5px}
-      .mrow{grid-template-columns:1fr 52px 52px 62px;font-size:13px}
     }
     @media (max-width:350px){
       .meta{grid-template-columns:1fr}
@@ -1070,7 +803,6 @@
       radial-gradient(640px 520px at 100% 22%,var(--bg-blob-2),transparent 70%),
       radial-gradient(520px 460px at 10% 62%,var(--bg-blob-3),transparent 70%),
       radial-gradient(600px 480px at 96% 100%,var(--bg-blob-1),transparent 70%)}
-
     /* Augšējā josla: izpludina saturu, kas ritinās zem tās */
     .topbar{background:transparent;border-bottom:0;box-shadow:none}
     .topbar::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--g-bar);
@@ -1081,25 +813,17 @@
     .icon-btn:active{transform:scale(.93);box-shadow:var(--g-shadow-sm)}
     .tabs{background:var(--surface-2);border:1px solid var(--g-brd-2);border-radius:var(--r-pill,999px);box-shadow:var(--g-well)}
     .tab-ind{border-radius:var(--r-pill,999px);background:var(--g-sheen),var(--surface-solid);box-shadow:var(--g-shadow-sm)}
-
     /* Kartītes */
     .card{background:var(--g-sheen),var(--g-fill);border:1px solid var(--g-brd);box-shadow:var(--g-shadow)}
     @media (hover:hover) and (pointer:fine){
       .card{-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%)}
-      .tilt:hover{box-shadow:var(--g-shadow),0 26px 46px -22px rgba(20,35,28,.45)}
     }
-    .hero{border-radius:var(--r-xl,28px);
-      background:radial-gradient(120% 140% at 0% 0%,rgba(30,150,128,.9) 0%,rgba(13,92,78,.9) 45%,rgba(8,56,48,.93) 100%);
-      box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 0 0 1px rgba(255,255,255,.14),0 26px 46px -26px rgba(8,54,47,.75)}
-    .hero .pending-line{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
-
     /* Ievades lauki — "iedobes" stiklā */
     .input,.select,.textarea{background-color:var(--surface-2);border:1px solid var(--line-2);box-shadow:var(--g-well)}
     .select option{background:#fff;color:#1b1f1d}
     :root[data-theme="dark"] .select option{background:#1d2622;color:#eef2ef}
     .drop-empty,.kind-off{background:var(--surface-2)}
     .note,.addr-row,.meta-item .mi{border-color:var(--g-brd-2)}
-
     /* Pogas un izvēles — stikla lēcas, bez "3D kluču" ēnām */
     .btn{border-radius:var(--r-pill,999px);overflow:hidden}
     .btn-primary{background:linear-gradient(180deg,var(--brand-2),var(--brand));
@@ -1129,7 +853,6 @@
     .combo-clear{border-radius:50%}
     .stat .badge{border-radius:var(--r-md,14px)}
     .b-all,.b-pend,.b-done,.b-m3,.drop-empty .ic,.empty .ic,.lock .ic{box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(0,0,0,.15),0 8px 16px -8px rgba(0,0,0,.4)}
-
     /* Peldošie slāņi: saraksts, paziņojumi, bildes logs */
     .combo-list{background:var(--g-pop);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);border:1px solid var(--g-brd);border-radius:var(--r-lg,20px);
       box-shadow:var(--g-shadow),0 24px 48px -16px rgba(20,35,28,.45)}
@@ -1140,14 +863,12 @@
     .photo-modal{background:rgba(10,14,12,.38);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
     .photo-box{background:var(--g-pop);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);border:1px solid var(--g-brd);border-radius:var(--r-xl,28px);box-shadow:var(--g-shadow)}
     .photo-body{margin:0 8px 8px;border-radius:var(--r-xl,28px);overflow:hidden}
-
     @media (max-width:640px){
       /* Apakšējā cilņu josla — peldošs stikls */
       .tabs{background:var(--g-bar);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);border:1px solid var(--g-brd);border-radius:var(--r-xl,28px);
         box-shadow:var(--g-shadow),0 16px 36px -10px rgba(20,35,28,.38)}
       .tab-ind{border-radius:var(--r-xl,28px);background:var(--g-sheen),var(--surface-solid);box-shadow:var(--g-shadow-sm)}
-      :root{--g-blur:blur(14px) saturate(170%)}   /* telefonā vieglāks izpludinājums — raitāka ritināšana */
-      .hero{border-radius:var(--r-xl,28px)}
+      :root{--g-blur:blur(14px) saturate(170%)}   
       .kind,.kstat{border-radius:var(--r-lg,20px)}
       .kind-filter,#filterSeg{border-radius:var(--r-xl,28px)}
     }
@@ -1163,17 +884,12 @@
       /* ===== Mazāk noapaļoti stūri — vienā stilā ar Aizvietošanu ===== */
     :root{--radius:14px;--radius-sm:10px}
     .card,.skel{border-radius:var(--r-md,14px)!important}
-    .hero{border-radius:var(--r-lg,20px)!important}
     .tabs{border-radius:var(--r-md,14px)!important} .tab-ind{border-radius:var(--r-sm,10px)!important}
     @media (max-width:640px){ .tabs{border-radius:var(--r-lg,20px)!important} .tab-ind{border-radius:var(--r-md,14px)!important} }
     .seg,#filterSeg,.kind-filter{border-radius:var(--r-md,14px)!important} .seg button,#filterSeg button,.kind-filter button{border-radius:var(--r-sm,10px)!important}
     .btn,.sc,.quick button,.more-btn,.mtoggle,.chip-link,.export-btn,.ai-btn,.route-btn,.who-out,.mine-btn,.toast,.bag-pick button,
     .reasons label,.coef label,.combo-opt,.ai-fix,.acc-tel,#carrierContainer .links .chip-link{border-radius:var(--r-sm,10px)!important}
     .icon-btn,.combo-clear{border-radius:50%!important}
-    /* Vienādi izmēri ar Aizvietošanu */
-    .hero{padding:16px 18px!important;min-height:0!important;margin-bottom:14px!important}
-    .hero h2{font-size:22px!important}
-    .hero-art{position:absolute;right:14px;top:50%;transform:translateY(-50%);opacity:.22;z-index:0;pointer-events:none}
     .panel{padding:16px!important}
     .view-head h2{font-size:19px!important}
     .field{margin-bottom:16px!important}
@@ -1219,34 +935,20 @@
     body::before,#leaves,.float-leaf,.glare{display:none!important}
     *,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
     *{text-transform:none!important;letter-spacing:normal!important}
-    .tilt,.tilting{transform:none!important}
-
     /* Augšējā josla, logo, ikonu pogas */
     .topbar::before{background:var(--g-bar);border-bottom:1px solid var(--line);box-shadow:none}
     .logo{background:var(--brand);box-shadow:none}
     .icon-btn{background:var(--surface);border:1px solid var(--line);box-shadow:none;color:var(--ink-2)}
     .icon-btn:active{transform:scale(.96)}
-
     /* Cilnes */
     .tabs{background:var(--surface-2);border:1px solid var(--line);box-shadow:none}
     .tab-ind{background:var(--surface);box-shadow:0 1px 2px rgba(16,20,19,.08),inset 0 0 0 1px var(--line);transition:transform .25s var(--ease),width .25s var(--ease)}
     .tab .count{background:var(--brand);box-shadow:none;font-weight:600}
     @media (max-width:640px){ .tabs{background:var(--g-bar);border:1px solid var(--line-2);box-shadow:0 8px 24px -12px rgba(16,20,19,.25)} }
-
-    /* Galvenā kartīte: viens zaļais laukums bez gradientiem un mirgošanas */
-    .hero{background:var(--brand)!important;box-shadow:none!important}
-    :root[data-theme="dark"] .hero{background:#16594d!important}
-    .hero::after{display:none}
-    .hero .hello{opacity:.8;font-weight:500}
-    .hero .pending-line{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);box-shadow:none;font-weight:500}
-    .hero .pending-line i::after{display:none}
-    .hero-art{opacity:.16}
-
     /* Kartītes */
     .card{background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}
     .task::before{display:none}
     .task.anim,.view.active{animation:viewIn .2s var(--ease) backwards}
-
     /* Pogas: viena galvenā zaļā, pārējās mierīgas */
     .btn-primary{background:var(--brand);box-shadow:none}
     .btn-primary::after{display:none}
@@ -1257,7 +959,6 @@
     .export-btn.pdf,.export-row .export-btn.pdf,:root[data-theme="dark"] .export-row .export-btn.pdf{background:var(--surface);border:1px solid var(--line-2);color:var(--ink);box-shadow:none}
     .bag-pick button.big{color:var(--ink)}
     .bag-pick button.big.on{color:#fff}
-    .hero-text{padding-right:64px}
     .export-btn:active{transform:scale(.99);box-shadow:none}
     .chip-link{box-shadow:none;border:1px solid transparent;font-weight:600}
     .chip-link.map{background:var(--brand-soft);color:var(--brand)}
@@ -1267,40 +968,31 @@
     .sc.main{background:var(--surface);border-color:var(--line-2);color:var(--ink)}
     .seg{background:var(--surface-2);border:1px solid var(--line);box-shadow:none}
     .seg button.on{background:var(--surface);box-shadow:0 1px 2px rgba(16,20,19,.08),inset 0 0 0 1px var(--line)}
-
     /* Veida izvēle: krāsa paliek tikai pašā zīmē un izvēlētajā malā */
     .kind,.kstat{background:var(--surface);border:1px solid var(--line-2);box-shadow:none}
     .kind:active{transform:scale(.98);box-shadow:none}
     .kind.on,.kstat.on{background:var(--surface);border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c)}
     .kind.on .art{background:var(--cs)}
-
     /* Ievades lauki */
     .input,.select,.textarea{background-color:var(--surface);border:1px solid var(--line-2);box-shadow:none}
     .input:focus,.select:focus,.textarea:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
     .label .req{color:var(--ink-3);font-weight:500}
     .drop-empty{background:var(--surface-2);border:1px dashed var(--line-2)}
     .drop-empty .ic{background:var(--brand-soft);color:var(--brand);box-shadow:none}
-
     /* AI: bez violetā un dzirkstelēm */
     .ai-btn{background:var(--surface-2);border:1px dashed var(--line-2);color:var(--ink)}
-    .ai-spark{display:none}
-
     /* Statistika: skaitļi bez krāsainām ikonām, diagramma ar vienu akcentu */
     .stat .badge,.b-all,.b-pend,.b-done,.b-m3{background:var(--surface-2)!important;color:var(--ink-3)!important;box-shadow:none!important}
     .stat .k{font-size:12.5px;font-weight:500;color:var(--ink-3)}
     .stat .v{font-weight:600}
     .ycol .bar{box-shadow:none}
     .ycol .lbl,.ycol .val{font-weight:500}
-    .addr-row .rank,.addr-row:nth-child(n) .rank{background:var(--surface);color:var(--ink-3);border:1px solid var(--line-2);box-shadow:none}
-    .addr-row .abar span{background:var(--brand)}
     .lock .ic,.empty .ic{background:var(--brand-soft)!important;color:var(--brand)!important;box-shadow:none!important}
-
     /* Peldošie slāņi */
     .combo-list,.photo-box{background:var(--g-pop);border:1px solid var(--line-2);box-shadow:0 12px 32px -12px rgba(16,20,19,.3)}
     .toast{background:#1f2423;border:0;box-shadow:0 12px 32px -12px rgba(0,0,0,.5)}
     .toast.err{background:#9f1f1f}
     .photo-modal{background:rgba(10,12,12,.6)}
-
     /* Fokuss tastatūrai */
     :focus-visible{outline:2px solid var(--brand);outline-offset:2px}
       /* ===== SH vienotais stils · 2. kārta: izkārtojums, burti, atstarpes ===== */
@@ -1322,39 +1014,22 @@
     .kind small{font-weight:400}
     .section-card h4{font-size:15px;font-weight:600}
     .task-top .addr{font-size:16px;font-weight:600}
-    .addr-row .name,.addr-row .big{font-weight:600}
     .stat .v{font-size:26px!important;font-weight:600}
     .ycol .val,.ycol .lbl{font-weight:500}
     .stat .v,.addr-row .big,.ycol .val,.kstat .km,.fc-nums b{font-variant-numeric:tabular-nums}
-
-    /* Statusa josla augšā: šaura un mierīga, nevis puse ekrāna */
-    .hero{min-height:0!important;padding:12px 16px!important;margin-bottom:16px!important;border-radius:var(--r-md,14px)!important;
-      background:var(--surface)!important;color:var(--ink)!important;border:1px solid var(--line)}
-    :root[data-theme="dark"] .hero{background:var(--surface)!important}
-    .hero-art,.hero .hello{display:none!important}
-    .hero-text{padding-right:0!important;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-    .hero h2{margin:0!important;font-size:15px!important;font-weight:600!important;line-height:1.3}
-    .hero .pending-line{background:none!important;border:0!important;padding:0!important;font-size:13px!important;color:var(--ink-2)}
-    .hero .pending-line i{width:8px;height:8px;background:#d97706}
-    .hero .pending-line.ok i{background:#16a34a}
-
     /* Formas panelis */
     .panel{padding:20px!important}
     .field{margin-bottom:20px!important}
     .input,.select,.textarea{min-height:48px;border-radius:var(--r-sm,10px)}
-
     /* Veida izvēle — galvenā krāsainā vieta formā */
     .kind{padding:16px 8px 12px;gap:8px;border-radius:var(--r-md,14px)}
     .kind .art{width:52px;height:52px;border-radius:var(--r-md,14px)}
     .kind .art svg{width:32px;height:32px}
     .kind .tick{background:var(--c)!important;box-shadow:none!important}
-    .kind-off{border-radius:var(--r-md,14px);background:var(--surface-2)}
-
     /* Pieteikuma kartīte: adrese, veida punkts, termiņš un statuss — bez dublēšanās */
     .task{border-radius:var(--r-md,14px)}
     .task-top{padding:16px 16px 12px!important;gap:12px}
     .task-top .sub{font-size:13px;margin-top:4px}
-    .kdot{display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%;background:var(--c);vertical-align:0}
     .pill{background:none!important;padding:0!important;font-size:13px;color:var(--ink-3)!important}
     .pill.pending{color:#b45309!important}
     .pill.done{color:#15803d!important}
@@ -1364,11 +1039,9 @@
     .task .more>.sub{margin:0 16px 12px!important}
     .meta-item .mi{border-radius:var(--r-xs,7px)}
     .note{border-radius:var(--r-xs,7px)}
-
     /* Saraksta filtri */
     .seg,.kind-filter,#filterSeg{border-radius:var(--r-sm,10px)!important;padding:4px}
     .seg button,.kind-filter button,#filterSeg button{border-radius:var(--r-xs,7px)!important;min-height:44px}
-
     /* Statistika: skaitļi bez ikonām, eksports kā divas klusas pogas blakus */
     .stat .badge{display:none!important}
     .stat{padding:16px!important}
@@ -1379,9 +1052,6 @@
     .export-btn small{display:none}
     .section-card{padding:20px!important;border-radius:var(--r-md,14px)}
     .ycol.now .lbl{color:var(--brand)}
-    .addr-row{border-radius:var(--r-sm,10px);background:var(--surface)}
-    .addr-row .abar{height:4px;border:0;background:var(--surface-2)}
-
     @media (max-width:640px){
       /* Cilnes: pie ekrāna apakšas, neaizsedz laukus */
       .tabs{left:0!important;right:0!important;bottom:0!important;max-width:none;border-radius:0!important;border:0!important;border-top:1px solid var(--line-2)!important;
@@ -1402,12 +1072,11 @@
     .kind small{color:var(--ink-2)}
     .kind-filter b,.tab .count{font-size:11px!important}
     @media (max-width:440px){.kind small{font-size:11px}}
-  </style>
+</style>
 
 <!--SH-THEME--><script>/*SH tēma: kopīga ar portālu (sh_theme), mainās uzreiz*/(function(d){d.setAttribute("data-sh","izv");function a(t){d.setAttribute("data-theme",t==="dark"?"dark":"light")}try{a(localStorage.getItem("sh_theme"))}catch(e){}addEventListener("storage",function(e){if(e.key==="sh_theme")a(e.newValue)});addEventListener("message",function(e){var m=e.data;if(e.origin===location.origin&&m&&m.sh==="theme")a(m.t)})})(document.documentElement)</script><!--/SH-THEME-->
 </head>
 <body>
-<canvas id="leaves"></canvas>
 
 <div class="app">
 <header class="topbar">
@@ -1450,19 +1119,6 @@
 </header>
 
 <main>
-  <!-- HERO -->
-  <section class="hero" id="hero">
-    <svg class="float-leaf" style="left:46%;top:14px" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z"/></svg>
-    <svg class="float-leaf l2" style="left:58%;bottom:18px" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z"/></svg>
-    <svg class="hero-art" width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6.5h11v9.5H2z"/><path d="M13 9.5h4.2l3.3 3.4v3.1H13z"/><circle cx="6" cy="17.5" r="1.9"/><circle cx="16.8" cy="17.5" r="1.9"/></svg>
-    <svg class="float-leaf l3" style="left:74%;top:12px" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z"/></svg>
-    <div class="hero-text">
-      <div class="hello" id="heroDate"></div>
-      <h2 id="heroGreeting"></h2>
-      <div class="pending-line" id="heroPending"><i></i><span>Lādē pieteikumus…</span></div>
-    </div>
-  </section>
-
   <!-- 1. JAUNS PIETEIKUMS -->
   <section id="new-task" class="view active">
     <div class="view-head">
@@ -1587,9 +1243,6 @@
       <h2>Pieteikumi</h2>
       <p>Uzspiediet uz pieteikuma, lai redzētu detaļas un bildes</p>
     </div>
-    <div class="stats" id="stats"></div>
-    <div id="monthBox"></div>
-    <div id="siaBox"></div>
     <div class="seg kind-filter" id="listKindSeg"></div>
     <div class="toolbar">
       <div class="search">
@@ -1707,7 +1360,7 @@
       </button>
     </div>
     <div class="help-body">
-      <p class="help-intro">Šeit piesaka lapu, zaru un bio atkritumu izvešanu, un izvedējs atzīmē, kad tas izdarīts. Visi dati glabājas vienā Google tabulā.</p>
+      <p class="help-intro">Šeit piesaka lapu, zaru un bio atkritumu izvešanu, un izvedējs atzīmē, kad tas izdarīts. Visi dati glabājas vienuviet.</p>
 
       <div class="help-sec" style="--c:#0f6b5c">
         <h4><i>1</i>Jauns pieteikums</h4>
@@ -1993,18 +1646,6 @@
     btn.innerHTML = busy ? '<span class="spinner"></span>' + esc(label) : btn.__ic + esc(label);
   }
 
-  function countUp(el, to, dec){
-    if (REDUCED){ el.textContent = fmt(to, dec); return; }
-    const from = parseFloat(el.dataset.v || 0), t0 = performance.now(), dur = 900;
-    el.dataset.v = to;
-    (function step(t){
-      const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
-      el.textContent = fmt(from + (to - from) * e, dec);
-      if (p < 1) requestAnimationFrame(step);
-    })(t0);
-  }
-
-
   (function initTheme(){
     let t = null;
     try { t = localStorage.getItem('sh_theme'); } catch(e){}   // kopīga ar SH portālu; bez atslēgas — gaišā
@@ -2016,126 +1657,6 @@
     try { localStorage.setItem('sh_theme', t); } catch(e){}
   }
 
-
-
-  const Leaves = (function(){
-    const c = document.getElementById('leaves'), ctx = c.getContext('2d', { alpha: true });
-    const colors = ['#e07a1f','#c2410c','#d97706','#b45309','#ca8a04','#dc2626','#84a83a'];
-    let W = 0, H = 0, DPR = 1, arr = [], rafId = 0, last = 0, visible = true;
-
-    function resize(){
-      DPR = Math.min(1.5, window.devicePixelRatio || 1);
-      W = window.innerWidth; H = window.innerHeight;
-      c.width = W * DPR; c.height = H * DPR; c.style.width = W + 'px'; c.style.height = H + 'px';
-    }
-    function make(x, y, burst){
-      return {
-        x: x !== undefined ? x : Math.random() * W,
-        y: y !== undefined ? y : -20 - Math.random() * H,
-        s: 7 + Math.random() * 9,
-        vx: burst ? (Math.random() - .5) * 9 : (Math.random() - .5) * .5,
-        vy: burst ? -5 - Math.random() * 7 : .45 + Math.random() * .8,
-        r: Math.random() * 6.28, vr: (Math.random() - .5) * (burst ? .2 : .05),
-        flip: Math.random() * 6.28, vf: .02 + Math.random() * .05,
-        col: colors[Math.random() * colors.length | 0],
-        burst: !!burst, life: burst ? 110 : 0, a: burst ? 1 : .5
-      };
-    }
-    function draw(l){
-      const s = l.s, cf = Math.cos(l.flip);
-      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-      ctx.translate(l.x, l.y); ctx.rotate(l.r); ctx.scale(cf, 1);
-      ctx.globalAlpha = l.a; ctx.fillStyle = l.col;
-      ctx.beginPath(); ctx.moveTo(0, -s); ctx.quadraticCurveTo(s * .95, -s * .15, 0, s); ctx.quadraticCurveTo(-s * .95, -s * .15, 0, -s); ctx.fill();
-    }
-    function loop(t){
-      rafId = 0;
-      const hasBurst = arr.some(l => l.burst);
-
-      if (!hasBurst && t - last < 33){ schedule(); return; }
-      const dt = last ? Math.min(3, (t - last) / 16.7) : 1;
-      last = t;
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.clearRect(0, 0, c.width, c.height);
-      for (const l of arr){
-        if (l.burst){ l.vy += .2 * dt; l.vx *= .985; l.life -= dt; if (l.life < 40) l.a = Math.max(0, l.life / 40); }
-        else { l.x += Math.sin((l.y + l.flip * 30) / 70) * .35 * dt; }
-        l.x += l.vx * dt; l.y += l.vy * dt; l.r += l.vr * dt; l.flip += l.vf * dt;
-        if (!l.burst && l.y > H + 30) Object.assign(l, make(undefined, -30));
-        draw(l);
-      }
-      ctx.globalAlpha = 1;
-      if (hasBurst) arr = arr.filter(l => !l.burst || l.life > 0);
-      schedule();
-    }
-    function schedule(){
-      if (rafId || !visible) return;
-      if (!arr.length){ ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0, 0, c.width, c.height); last = 0; return; }
-      rafId = requestAnimationFrame(loop);
-    }
-    function start(){
-      return;
-      resize();
-      let rt;
-      window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(resize, 150); });
-      document.addEventListener('visibilitychange', () => {
-        visible = !document.hidden;
-        if (visible){ last = 0; schedule(); }
-        else if (rafId){ cancelAnimationFrame(rafId); rafId = 0; }
-      });
-      if (!LOW_POWER){
-        for (let i = 0; i < 8; i++) arr.push(make());
-        schedule();
-      }
-    }
-    function burst(el){
-      if (REDUCED || !el) return;
-      if (!W) resize();
-      const r = el.getBoundingClientRect(), n = LOW_POWER ? 16 : 26;
-      for (let i = 0; i < n; i++) arr.push(make(r.left + r.width / 2 + (Math.random() - .5) * r.width * .6, r.top + r.height / 2, true));
-      schedule();
-    }
-    return { start, burst };
-  })();
-
-
-  (function initTilt(){
-    return;
-    let cur = null, pending = null, raf = 0;
-    function reset(el){ el.style.transform = ''; el.classList.remove('tilting'); }
-    function apply(){
-      raf = 0;
-      const e = pending; if (!e) return;
-      const el = e.target.closest ? e.target.closest('.tilt') : null;
-      if (cur && cur !== el) reset(cur);
-      cur = el;
-      if (!el) return;
-      const r = el.getBoundingClientRect();
-      const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-      const m = parseFloat(el.dataset.tilt || 6);
-      el.classList.add('tilting');
-      el.style.transform = `perspective(900px) rotateX(${(-y * m).toFixed(2)}deg) rotateY(${(x * m).toFixed(2)}deg) translateY(-3px)`;
-      el.style.setProperty('--gx', ((x + .5) * 100).toFixed(1) + '%');
-      el.style.setProperty('--gy', ((y + .5) * 100).toFixed(1) + '%');
-    }
-    document.addEventListener('pointermove', e => {
-      pending = e;
-      if (!raf) raf = requestAnimationFrame(apply);
-    }, { passive: true });
-    document.addEventListener('pointerleave', () => { if (cur) reset(cur); cur = null; });
-    window.addEventListener('scroll', () => { if (cur){ reset(cur); cur = null; } }, { passive: true });
-  })();
-
-
-  function initHeroPause(){
-    const hero = document.getElementById('hero');
-    let onScreen = true;
-    const upd = () => hero.classList.toggle('paused', !onScreen || document.hidden);
-    if ('IntersectionObserver' in window){
-      new IntersectionObserver(es => { onScreen = es[0].isIntersecting; upd(); }).observe(hero);
-    }
-    document.addEventListener('visibilitychange', upd);
-  }
 
 
   function dropzone(key, tile){   // tile = īsais nosaukums flīzei (izvedēja «Pirms» / «Pēc»)
@@ -2433,13 +1954,10 @@
       google.script.run.withSuccessHandler(ok => { if (ok !== true){ lockCarrier(); toast(L3('Parole ir mainīta — pieslēdzieties vēlreiz', 'Пароль изменён — войдите снова', 'The password has changed — sign in again'), 'err'); } }).checkCarrierPin(state.pin);
     } catch(e){}
     i18nStatic();
-    renderHeroStatic();
     renderSkeletons();
     moveTabInd();
     let rt;
     window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(moveTabInd, 120); });
-    Leaves.start();
-    initHeroPause();
     loadCache();
     loadGeo();
     document.getElementById('copyYear').textContent = new Date().getFullYear();
@@ -2452,13 +1970,10 @@
   /* Valoda nomainīta (portāls / cita cilne) — pārzīmē redzamo bez pārlādes */
   function langChanged(){
     i18nStatic();
-    renderHeroStatic();
-    if (state.heroN != null) renderHeroPending(state.heroN);
     document.getElementById('dz-new').innerHTML = dropzone('new'); renderThumbs('new');
     const ph = document.querySelector('#requester option[value=""]'); if (ph && state.people.length) ph.textContent = L3('Izvēlieties pasūtītāju', 'Выберите заказчика', 'Choose the requester');
     if (state.addresses.length) document.getElementById('addrInput').placeholder = L3('Sāciet rakstīt adresi…', 'Начните вводить адрес…', 'Start typing the address…');
     restoreMe(); nearRender();
-    document.getElementById('stats').innerHTML = '';
     if (state.loaded) renderAll(); else renderCarrierList();
     if (state.loaded && state.tab !== 'analytics') state.statsDirty = true;
     const rc = document.getElementById('regCard'); if (rc && rc.open && state.reg) regDraw({ status: 'success', list: state.reg });
@@ -2513,22 +2028,6 @@
       if (c.lists && (c.lists.addresses || []).length) setupDropdowns(c.lists);
       if (Array.isArray(c.tasks) && c.tasks.length) applyTasks(c.tasks, false, true);
     } catch(e){}
-  }
-
-  function renderHeroStatic(){
-    const now = new Date(), h = now.getHours();
-    const dt = now.toLocaleDateString(LOC(), {weekday:'long', day:'numeric', month:'long'});
-    document.getElementById('heroGreeting').textContent = dt.charAt(0).toUpperCase() + dt.slice(1);
-    document.getElementById('heroDate').textContent = L3('Šodien', 'Сегодня', 'Today');
-  }
-
-  function renderHeroPending(n){
-    const el = document.getElementById('heroPending');
-    el.classList.toggle('ok', n === 0);
-    state.heroN = n;
-    const word = (n % 10 === 1 && n % 100 !== 11) ? 'pieteikums gaida' : 'pieteikumi gaida';
-    el.querySelector('span').textContent = n === 0 ? L3('Viss izvests — nav gaidošu pieteikumu', 'Всё вывезено — ожидающих заявок нет', 'All collected — no pending requests')
-      : L3(`${n} ${word} izvešanu`, PLN(n, [], ['заявка ждёт', 'заявки ждут', 'заявок ждут'], []) + ' вывоза', PLN(n, [], ['request waiting', 'requests waiting'], ['request waiting', 'requests waiting']) + ' for collection');
   }
 
   function moveTabInd(){
@@ -3288,6 +2787,11 @@
         state.loading = false;
         rb.classList.remove('spin');
         toast(L3('Ielādes kļūda: ', 'Ошибка загрузки: ', 'Loading error: ') + err.message, 'err');
+        if (!state.loaded){
+          const eh = `<div class="card empty"><div class="ic">${IC.alert}</div><b>${L3('Neizdevās ielādēt', 'Не удалось загрузить', 'Could not load')}</b>${esc(err.message || '')}<div style="margin-top:14px"><button type="button" class="u-btn line" onclick="renderSkeletons();loadTasks(true)">${L3('Mēģināt vēlreiz', 'Повторить', 'Try again')}</button></div></div>`;
+          document.getElementById('tasksContainer').innerHTML = eh;
+          if (state.unlocked) document.getElementById('carrierContainer').innerHTML = eh;
+        }
       })
       .getTasks();
   }
@@ -3316,10 +2820,6 @@
   function renderAll(){
     const pending = state.tasks.filter(t => !isDone(t)).length;
     document.getElementById('pendingCount').textContent = pending || '';
-    renderHeroPending(pending);
-    renderStats();
-    renderMonthly();
-    renderSia();
     renderTaskList();
     renderCarrierList();
 
@@ -3334,124 +2834,6 @@
     document.getElementById('carrierContainer').innerHTML = '<div class="list">' + sk + '</div>';
   }
 
-  function renderStats(){
-    const box = document.getElementById('stats');
-    if (!box.children.length){
-      box.innerHTML = `
-        <div class="card stat tilt" data-tilt="10"><span class="glare"></span><div class="badge b-all">${IC.list}</div><div class="k">${L3('Kopā', 'Всего', 'Total')}</div><div class="v" id="sAll">0</div></div>
-        <div class="card stat tilt" data-tilt="10"><span class="glare"></span><div class="badge b-pend">${IC.clock}</div><div class="k">${L3('Neizpildīti', 'Невыполненные', 'Open')}</div><div class="v" id="sPend">0</div></div>
-        <div class="card stat tilt" data-tilt="10"><span class="glare"></span><div class="badge b-done">${IC.check}</div><div class="k">${L3('Izpildīti', 'Выполненные', 'Done')}</div><div class="v" id="sDone">0</div></div>
-        <div class="card stat tilt" data-tilt="10"><span class="glare"></span><div class="badge b-m3">${IC.cube20}</div><div class="k">${L3('Izvesti m³', 'Вывезено м³', 'Collected m³')}</div><div class="v" id="sM3">0</div></div>`;
-    }
-    const t = state.tasks, done = t.filter(isDone);
-    const m3 = done.reduce((s, x) => s + num(x.m3Hauled), 0);
-    countUp(document.getElementById('sAll'), t.length);
-    countUp(document.getElementById('sPend'), t.length - done.length);
-    countUp(document.getElementById('sDone'), done.length);
-    countUp(document.getElementById('sM3'), m3, 1);
-  }
-
-
-  const MS3 = { lv: ['Janv.','Febr.','Marts','Apr.','Maijs','Jūn.','Jūl.','Aug.','Sept.','Okt.','Nov.','Dec.'],
-                ru: ['Янв.','Февр.','Март','Апр.','Май','Июнь','Июль','Авг.','Сент.','Окт.','Нояб.','Дек.'],
-                en: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'] };
-  const MF3 = { lv: ['Janvāris','Februāris','Marts','Aprīlis','Maijs','Jūnijs','Jūlijs','Augusts','Septembris','Oktobris','Novembris','Decembris'],
-                ru: ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'],
-                en: ['January','February','March','April','May','June','July','August','September','October','November','December'] };
-  const MONTHS_SHORT = new Proxy([], { get: (o, k) => { const a = MS3[LG()] || MS3.lv; const v = a[k]; return typeof v === 'function' ? v.bind(a) : v; } });
-  const MONTHS_FULL  = new Proxy([], { get: (o, k) => { const a = MF3[LG()] || MF3.lv; const v = a[k]; return typeof v === 'function' ? v.bind(a) : v; } });
-  let monthTableOpen = false;
-
-  function taskMonthKey(t){
-    const m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})/.exec(t.date || '');
-    return m ? m[3] + '-' + m[2].padStart(2, '0') : null;
-  }
-
-  function renderMonthly(){
-    const box = document.getElementById('monthBox');
-    const by = {};
-    state.tasks.filter(isDone).forEach(t => {
-      const k = taskMonthKey(t); if (!k) return;
-      const o = by[k] || (by[k] = { m3:0, count:0, bags:0 });
-      o.m3 += num(t.m3Hauled); o.count++; o.bags += num(t.bagsEst);
-    });
-    const keys = Object.keys(by).sort();
-    if (!keys.length){ box.innerHTML = ''; return; }
-
-
-    const now = new Date();
-    const nowKey = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
-    const endKey = keys[keys.length - 1] > nowKey ? keys[keys.length - 1] : nowKey;
-    let [y, m] = endKey.split('-').map(Number);
-    const months = [];
-    for (let i = 0; i < 12; i++){
-      const k = y + '-' + String(m).padStart(2, '0');
-      if (k < keys[0]) break;
-      months.unshift(k);
-      if (--m === 0){ m = 12; y--; }
-    }
-
-    const max = Math.max(...months.map(k => (by[k] || {}).m3 || 0), 1);
-    const label = (k, full) => { const [yy, mm] = k.split('-'); return (full ? MONTHS_FULL : MONTHS_SHORT)[+mm - 1] + (full ? ' ' + yy : ''); };
-    const tot = months.reduce((a, k) => { const o = by[k]; if (o){ a.m3 += o.m3; a.count += o.count; a.bags += o.bags; } return a; }, { m3:0, count:0, bags:0 });
-    const rowsDesc = months.slice().reverse().filter(k => by[k]);
-    const visibleRows = monthTableOpen ? rowsDesc : rowsDesc.slice(0, 4);
-
-    box.innerHTML = `
-      <div class="card month-card">
-        <h4>${IC.cube} ${L3('Izvests pa mēnešiem', 'Вывезено по месяцам', 'Collected by month')}</h4>
-        <p class="hint">${L3('Pēc pieteikuma datuma · izpildītie pieteikumi', 'По дате заявки · выполненные заявки', 'By request date · completed requests')}</p>
-        <div class="mchart">
-          ${months.map(k => {
-            const o = by[k] || { m3:0, count:0 };
-            const cls = (k === nowKey ? ' now' : '') + (o.m3 ? '' : ' zero');
-            return `<div class="mcol${cls}" title="${label(k, true)}: ${fmt(o.m3, 1)} m³, ${L3(o.count + ' pieteikumi', PLN(o.count, [], ['заявка', 'заявки', 'заявок'], []), PLN(o.count, [], [], ['request', 'requests']))}">
-              <span class="val">${o.m3 ? fmt(o.m3, 1) : '–'}</span>
-              <span class="bar3d" data-h="${Math.round(o.m3 / max * 120)}"></span>
-              <span class="lbl">${label(k)}</span>
-            </div>`;
-          }).join('')}
-        </div>
-        <div class="mtable">
-          <div class="mrow head"><span>${L3('Mēnesis', 'Месяц', 'Month')}</span><span>${L3('Pieteik.', 'Заявки', 'Requests')}</span><span>${L3('Maisi', 'Мешки', 'Bags')}</span><span>m³</span></div>
-          ${visibleRows.map(k => `
-            <div class="mrow"><span class="mn">${label(k, true)}</span><span>${by[k].count}</span><span>${fmt(by[k].bags)}</span><span class="m3">${fmt(by[k].m3, 1)}</span></div>`).join('')}
-          <div class="mrow total"><span>${L3('Kopā', 'Всего', 'Total')}${months.length > 1 ? ' (' + months.length + ' ' + L3('mēn.', 'мес.', 'mo.') + ')' : ''}</span><span>${tot.count}</span><span>${fmt(tot.bags)}</span><span class="m3">${fmt(tot.m3, 1)}</span></div>
-        </div>
-        ${rowsDesc.length > 4 ? `<button class="mtoggle" onclick="monthTableOpen=!monthTableOpen;renderMonthly()">${monthTableOpen ? L3('Rādīt mazāk', 'Показать меньше', 'Show less') : L3('Rādīt visus mēnešus', 'Показать все месяцы', 'Show all months') + ' (' + rowsDesc.length + ')'}</button>` : ''}
-      </div>`;
-
-    const chart = box.querySelector('.mchart');
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      chart.scrollLeft = chart.scrollWidth;
-      box.querySelectorAll('.bar3d').forEach(b => b.style.height = b.dataset.h + 'px');
-    }));
-  }
-
-  function renderSia(){
-    const box = document.getElementById('siaBox');
-    const totals = {};
-    state.tasks.filter(isDone).forEach(t => {
-      const k = t.sia; if (!k) return;
-      totals[k] = (totals[k] || 0) + num(t.m3Hauled);
-    });
-    const rows = Object.entries(totals).sort((a,b) => b[1] - a[1]);
-    if (!rows.length){ box.innerHTML = ''; return; }
-    const max = rows[0][1] || 1;
-    box.innerHTML = `
-      <div class="card sia-card">
-        <h4>${IC.truck} ${L3('Izvestie m³ pa izvedējiem', 'Вывезено м³ по вывозчикам', 'Collected m³ by carrier')}</h4>
-        ${rows.map(([n, v]) => `
-          <div class="sia-row">
-            <span class="n" title="${esc(n)}">${esc(n)}</span>
-            <span class="bar"><span data-w="${(v / max * 100).toFixed(1)}"></span></span>
-            <span class="m">${fmt(v, 1)} m³</span>
-          </div>`).join('')}
-      </div>`;
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      box.querySelectorAll('.bar span').forEach(s => s.style.width = s.dataset.w + '%');
-    }));
-  }
 
   function setFilter(f){
     state.filter = f;
@@ -4854,15 +4236,6 @@
       return `<a href="${esc(x)}" target="_blank" data-urls="${esc(u.join(' '))}"${phAttr(tid, field)} onclick="return openPhoto(event, this, '${esc(TT(title))}')"><img loading="lazy" alt="${esc(TT(title))}" src="${esc(src)}"></a>`;
     }).join('') + '</div>';
   }
-  function timelineHtml(t){
-    const short = s => { const m = /^(\d{1,2})\.(\d{1,2})/.exec(String(s || '')); return m ? m[1].padStart(2, '0') + '.' + m[2].padStart(2, '0') : ''; };
-    const steps = [`<div class="tl-s ok">${L3('Pieteikts', 'Заявлено', 'Requested')}<small>${short(t.date)}</small></div>`];
-    if (t.problem && !isCancelled(t)) steps.push(`<div class="tl-s warn">${L3('Nevarēja izvest', 'Не смогли вывезти', 'Could not collect')}<small>${short(t.problem)}</small></div>`);
-    if (isDone(t)) steps.push(`<div class="tl-s ok">${L3('Izpildīts', 'Выполнено', 'Done')}<small>${short(t.doneAt) || '&nbsp;'}</small></div>`);
-    else if (isCancelled(t)) steps.push(`<div class="tl-s bad">${L3('Atcelts', 'Отменено', 'Cancelled')}<small>${short(t.cancelled) || '&nbsp;'}</small></div>`);
-    else steps.push(`<div class="tl-s now">${L3('Gaida izvešanu', 'Ждёт вывоза', 'Awaiting collection')}<small>${t.deadline ? L3('līdz ', 'до ', 'by ') + short(t.deadline) : '&nbsp;'}</small></div>`);
-    return '<div class="tl">' + steps.join('') + '</div>';
-  }
   const APP_URL = 'https:\/\/vaitkevix.github.io/izvesana/';
   function todayStr(){ const d = new Date(), p = n => String(n).padStart(2, '0'); return p(d.getDate()) + '.' + p(d.getMonth() + 1) + '.' + d.getFullYear(); }
 
@@ -4921,9 +4294,9 @@
     dlgOpen(`<h3>${esc(title)}</h3>
       <textarea class="textarea share-text" id="shareTxt" readonly onclick="this.setSelectionRange(0, this.value.length)">${esc(text)}</textarea>
       <div class="share-opts">
-        <a class="btn btn-wa" href="https:\/\/wa.me/?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">WhatsApp</a>
-        ${canShare ? `<button type="button" class="btn btn-primary" onclick="shareNative()">${L3('Dalīties citur…', 'Поделиться иначе…', 'Share elsewhere…')}</button>` : ''}
-        <button type="button" class="btn btn-ghost" onclick="copyShare()">${L3('Kopēt tekstu', 'Копировать текст', 'Copy text')}</button>
+        <a class="u-btn green" href="https:\/\/wa.me/?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">WhatsApp</a>
+        ${canShare ? `<button type="button" class="u-btn line" onclick="shareNative()">${L3('Dalīties citur…', 'Поделиться иначе…', 'Share elsewhere…')}</button>` : ''}
+        <button type="button" class="u-btn line" onclick="copyShare()">${L3('Kopēt tekstu', 'Копировать текст', 'Copy text')}</button>
       </div>
       <div class="dlg-actions"><button type="button" class="btn btn-ghost" onclick="dlgClose(false)">${L3('Aizvērt', 'Закрыть', 'Close')}</button></div>`).then(() => {});
     window.__shareText = text;
@@ -5100,7 +4473,6 @@ html[data-sh],html[data-sh][data-theme]{
 html[data-sh] body{background:var(--u-bg)!important;color:var(--u-ink);font-family:var(--u-font)!important;font-size:16px}
 html[data-sh] body::before,html[data-sh] #leaves,html[data-sh] #hero,html[data-sh] .view-head>h2,html[data-sh] .view-head>p{display:none!important}
 html[data-sh] main{max-width:760px!important;margin:0 auto!important;padding:12px 20px calc(24px + env(safe-area-inset-bottom,0px))!important}
-
 /* Galva: ikona savā krāsā · Izvešana · apakšvirsraksts · cilnes */
 html[data-sh] .topbar{position:relative!important;background:var(--u-bg)!important;border:0!important;box-shadow:none!important}
 html[data-sh] .topbar::before{display:none!important}
@@ -5119,7 +4491,6 @@ html[data-sh] .tab{flex:none!important;flex-direction:row!important;gap:6px!impo
 html[data-sh] .tab svg{display:none!important}
 html[data-sh] .tab.active{font-weight:800!important;color:var(--u-brand)!important;border-bottom-color:var(--u-brand)!important}
 html[data-sh] .tab .count{position:static!important;min-width:20px;height:20px;padding:0 6px;border-radius:8px!important;background:var(--u-warn-bg)!important;color:var(--u-warn)!important;font:800 12px/20px var(--u-font)!important;box-shadow:none!important}
-
 /* Kartītes, saraksti */
 html[data-sh] .card{background:var(--u-surf)!important;border:1px solid var(--u-line)!important;border-radius:16px!important;box-shadow:none!important}
 html[data-sh] .task::before{display:none!important}
@@ -5140,7 +4511,6 @@ html[data-sh] .note,html[data-sh] .day-card,html[data-sh] .m3-pv{border-radius:1
 html[data-sh] .due-banner{border-radius:12px!important;border:0!important;background:var(--u-info-bg)!important;color:var(--u-info)}
 html[data-sh] .due-banner h4{color:var(--u-info);font:700 15px/1.35 var(--u-font)}
 html[data-sh] .due-row{min-height:44px}
-
 /* Segmenti (Neizpildīti · Izpildīti · Visi; Saraksts · Karte; veidi) */
 html[data-sh] .seg{background:var(--u-seg)!important;border:0!important;border-radius:12px!important;padding:4px!important;box-shadow:none!important;gap:2px}
 html[data-sh] .seg button{min-height:44px!important;border-radius:10px!important;font:600 15px/1.1 var(--u-font)!important;color:var(--u-ink-3)!important;background:none!important;box-shadow:none!important}
@@ -5151,7 +4521,6 @@ html[data-sh] #filterSeg{order:-1}
 html[data-sh] #task-list.view.active{display:flex!important;flex-direction:column}
 html[data-sh] #task-list>.toolbar{order:1}html[data-sh] #listKindSeg{order:2;margin-bottom:12px}html[data-sh] #task-list>.list-tools{order:3}html[data-sh] #tasksContainer{order:4}
 html[data-sh] .search .input{min-height:52px!important;background:var(--u-surf)!important;border:1px solid var(--u-line)!important}
-
 /* Lauki */
 html[data-sh] .field{margin-bottom:16px}
 html[data-sh] .label{font:800 15px/1.3 var(--u-font)!important;color:var(--u-ink-2)!important;margin-bottom:8px}
@@ -5161,7 +4530,6 @@ html[data-sh] .input,html[data-sh] .select,html[data-sh] .textarea{min-height:58
 html[data-sh] .textarea{min-height:80px!important;font-weight:600!important}
 html[data-sh] .input:focus,html[data-sh] .select:focus,html[data-sh] .textarea:focus{outline:2px solid var(--u-brand)!important;outline-offset:1px;background-color:var(--u-surf)!important}
 html[data-sh] .photo-hint{font:500 14px/1.4 var(--u-font)!important;color:var(--u-ink-3)!important}
-
 /* 8.1 Jauns pieteikums: forma bez rāmja uz fona */
 html[data-sh] #taskForm.card{background:none!important;border:0!important;padding:0!important}
 html[data-sh] .ai-btn{min-height:44px;margin:0 0 16px!important;padding:12px 14px!important;border:0!important;border-radius:12px!important;background:var(--u-info-bg)!important;color:var(--u-info)!important}
@@ -5188,16 +4556,15 @@ html[data-sh] .switch-row input:checked + .sw{background:var(--u-brand)!importan
 html[data-sh] .switch-row:has(input:checked){border-color:var(--u-line)!important;background:var(--u-surf)!important}
 html[data-sh] .sc{min-height:44px!important;border-radius:12px!important;border:1px solid var(--u-line)!important;background:var(--u-surf)!important;font:700 15px/1.2 var(--u-font)!important}
 html[data-sh] .sc.on{background:var(--u-dark)!important;color:var(--u-on-dark)!important}
-
 /* Galvenā poga — zaļa, 60 px, apakšā */
 html[data-sh] .btn{min-height:60px!important;border-radius:12px!important;font:800 18px/1.2 var(--u-font)!important;box-shadow:none!important;gap:10px!important;transform:none!important}
 html[data-sh] .btn-primary{background:var(--u-brand)!important;background-image:none!important;color:#fff!important;border:0!important}
+html[data-sh] .btn-danger{background:var(--u-bad-bg)!important;color:var(--u-bad)!important;border:0!important;box-shadow:none!important}
 html[data-sh] .btn-ghost{background:var(--u-surf)!important;color:var(--u-ink)!important;border:1px solid var(--u-line)!important}
 html[data-sh] .btn svg,html[data-sh] .u-btn svg{width:22px;height:22px;flex:none}
 html[data-sh] #submitBtn{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:5;box-shadow:0 -14px 18px -4px var(--u-bg)!important}
 html[data-sh] .v2-foot{position:sticky;bottom:0;z-index:5;padding:12px 0 calc(8px + env(safe-area-inset-bottom,0px));margin-top:8px;background:linear-gradient(transparent,var(--u-bg) 30%)}
 html[data-sh] a.u-btn{text-decoration:none}
-
 /* 8.4 Izvedējs / 8.6 Apstiprināt izpildi */
 html[data-sh] .carrier-bar{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:10px!important;margin-bottom:10px}
 html[data-sh] .carrier-bar>*{width:100%;max-width:none!important}
@@ -5238,7 +4605,6 @@ html[data-sh] .reasons label:has(input:checked){background:var(--u-dark)!importa
 html[data-sh] .reasons label:has(input:focus-visible){outline:2px solid var(--u-brand)}
 html[data-sh] .dlg-box,html[data-sh] .help-box,html[data-sh] .photo-box{border-radius:16px!important;background:var(--u-surf)!important}
 html[data-sh] .lock{border-radius:16px!important}
-
 /* 8.8 Statistika */
 html[data-sh] .stats{grid-template-columns:1fr 1fr!important;gap:10px!important}
 @media (min-width:900px){html[data-sh] .stats{grid-template-columns:repeat(4,1fr)!important}}
@@ -5249,13 +4615,11 @@ html[data-sh] .stat .v{font:800 28px/1.1 var(--u-font)!important}
 html[data-sh] .section-card h4{font:800 15px/1.3 var(--u-font)!important}
 html[data-sh] .ycol .bar.solid,html[data-sh] .ycol .bar:not(.stack){background:#c8d3cd!important;box-shadow:none!important}
 html[data-sh] .ycol.sel .bar,html[data-sh] .ycol.now .bar:not(.stack){background:var(--u-brand)!important}
-html[data-sh] .kstat{border-radius:16px!important}
 html[data-sh] .export-row{display:grid!important;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
 html[data-sh] .export-btn{min-height:60px!important;margin:0!important;border-radius:12px!important;border:1px solid var(--u-line)!important;background:var(--u-surf)!important;color:var(--u-ink)!important;font:800 17px/1.2 var(--u-font)!important;box-shadow:none!important}
 html[data-sh] .export-btn small{display:block;font-weight:600;font-size:12px}
 html[data-sh] .copyright{font:600 12px/1.4 var(--u-font)!important;color:var(--u-ink-3)!important;margin:24px 0 8px!important}
 @media (max-width:640px){html[data-sh] .toasts{bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}}
-
 /* 8.2 Pieteikumi — tikai segments, meklētājs, kompaktas rindas */
 html[data-sh] #task-list #stats,html[data-sh] #task-list #monthBox,html[data-sh] #task-list #siaBox,html[data-sh] #listKindSeg,html[data-sh] #task-list .list-tools{display:none!important}
 html[data-sh] .toolbar{gap:12px!important}
@@ -5289,7 +4653,6 @@ html[data-sh] .tv-sec{display:flex;gap:10px}html[data-sh] .tv-sec>.u-btn{flex:1;
 html[data-sh] .tv .u-foot{margin-top:auto}
 html[data-sh] .tv .u-btn svg{width:20px;height:20px}
 html[data-sh] .tv .u-back:focus-visible{outline:2px solid var(--u-brand)}
-
 /* 8.4 Izvedējs — kompakts saraksts; atvērts pieteikums = viena kartīte ar izpildes formu */
 html[data-sh] .v2-cback{display:none}
 html[data-sh] #carrierContainer:not(.one) .cards{display:none}
@@ -5301,14 +4664,12 @@ html[data-sh] #carrierContainer .v2-rows{margin-bottom:14px}
 html[data-sh] .due-banner .due-row,html[data-sh] .due-banner .hint{display:none!important}
 html[data-sh] .due-banner{padding:12px 14px!important}html[data-sh] .due-banner h4{margin:0!important}
 html[data-sh] .u-num{color:var(--u-ink)}
-
 /* 8.1: liekais prom — pasūtītājs aizpildās pats (redz tikai admins), lielgabarīts nav pieejams */
 html[data-sh] .field:has(> #requester:disabled),html[data-sh] #bulkyBtn{display:none!important}
 html[data-sh] .v2-rows>.u-row:first-child{border-top:0}
 html[data-sh] #carrierContainer.one details.complete>summary,html[data-sh] #carrierContainer.one .links button[onclick^="problemAsk"]{display:none!important}
 html[data-sh] #carrierContainer.one .complete{border-top:0!important}
 @media (max-width:420px){html[data-sh] .brand-text h1{font-size:26px!important}html[data-sh] .topbar .icon-btn{width:38px!important}html[data-sh] .brand-text{min-width:0}}
-
 /* 8.6 / 8.7 pilnekrāni */
 html[data-sh] #carrierContainer details.complete[open]{position:fixed;inset:0;z-index:70;overflow:auto;background:var(--u-surf)!important;border:0!important;margin:0}
 html[data-sh] #carrierContainer details.complete[open]>summary{display:none!important}
@@ -5342,14 +4703,12 @@ html[data-sh] .v2-chart .ychart{height:170px}
 html[data-sh] .v2-chart .bar.stack{outline:0!important;box-shadow:none!important}html[data-sh] .v2-chart .bar.stack span{background:#c8d3cd!important;box-shadow:none!important}
 html[data-sh][data-theme=dark] .v2-chart .bar.stack span,html[data-sh][data-theme=dark] .ycol .bar:not(.stack){background:#3a4642!important}
 html[data-sh] .v2-chart .ycol.now .bar.stack span,html[data-sh] .v2-chart .ycol.sel .bar.stack span{background:var(--u-brand)!important}
-
     /* Veidu filtrs — jaunā stila pogas (bez sliedes, punktiem un burbuļiem) */
     .seg.kind-filter,main .seg.kind-filter,.carrier-bar .kind-filter{display:flex;gap:8px;background:none!important;border:0!important;box-shadow:none!important;padding:0;border-radius:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;justify-content:flex-start}
     .seg.kind-filter button{flex:none;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--u-line,#dfe5e2);background:var(--u-surf,#fff);color:var(--u-ink,#17201c);font:700 15px/1 var(--u-font,inherit);box-shadow:none;gap:6px}
     .seg.kind-filter button.on{background:var(--u-dark,#17201c);border-color:var(--u-dark,#17201c);color:var(--u-on-dark,#fff);box-shadow:none}
     .seg.kind-filter b{min-width:0;height:auto;padding:0;background:none!important;color:inherit;opacity:.6;font:600 14px/1 var(--u-font,inherit)}
     .seg.kind-filter i{display:none}
-
 /* 8.8 visa statistika vienā stilā: virsraksts + viena balta kartīte */
 html[data-sh] .v2-cap{margin:18px 0 0!important;padding:0 0 8px!important;font:800 13px/1.3 var(--u-font)!important;color:var(--u-ink-3)!important}
 html[data-sh] .v2-cap span{font-weight:600}
