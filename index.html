@@ -1243,6 +1243,15 @@
       <div class="card v2-card" id="statAddrList"></div>
       <p class="hint v2-hint">Sakārtots pēc izvestajiem m³. Vairāk izvests — augstāk.</p>
     </div>
+    <div id="histCard">
+      <p class="u-cap v2-cap">Vēsture <span id="histPeriod"></span></p>
+      <div class="search addr-search">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input class="input" id="histSearch" placeholder="Meklēt adresi vēsturē…" oninput="onHistSearch(this.value)">
+      </div>
+      <div class="card v2-card" id="histList"></div>
+      <p class="hint v2-hint">Visi ar lietotni pieteiktie, arī atceltie. Pieskarieties, lai atvērtu pieteikumu.</p>
+    </div>
     <div class="export-row" id="exportRow">
       <button type="button" class="export-btn" id="exportBtn" onclick="exportExcel()">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/></svg>
@@ -2437,7 +2446,7 @@
     try {
       const g = JSON.parse(localStorage.getItem('izvesana_geo_v1') || '{}');
       state.geo.coords = g.coords || {};
-      state.carrierSort = ['near','new','map','route'].includes(g.sort) ? g.sort : 'near';
+      state.carrierSort = ['near','new','map'].includes(g.sort) ? g.sort : 'near';
     } catch(e){}
   }
   function saveGeo(){
@@ -2468,16 +2477,20 @@
   function ensureCoords(list){
     const G = state.geo;
     const need = [];
-    list.forEach(t => { const a = cleanAddr(t.address); if (a && !(a in G.coords) && !G.pending[a] && need.indexOf(a) < 0) need.push(a); });
+    const tried = G.tried || (G.tried = {});   // šajā sesijā jau prasītās (arī neatrastās) — neprasa atkal, citādi bezgalīga pārzīmēšana
+    list.forEach(t => { const a = cleanAddr(t.address); if (a && !(a in G.coords) && !G.pending[a] && !tried[a] && need.indexOf(a) < 0) need.push(a); });
     if (!need.length && G.baseChecked) return;
-    need.forEach(a => { G.pending[a] = 1; });
+    need.forEach(a => { G.pending[a] = 1; tried[a] = 1; });
     G.baseChecked = true;
     google.script.run
       .withSuccessHandler(res => {
         need.forEach(a => { delete G.pending[a]; });
         if (!res || res.status !== 'success') return;
-        Object.assign(G.coords, res.coords || {});
-        if (res.base){ G.base = res.coords[res.base] || null; G.baseName = res.base; }
+        const got = res.coords || {}, before = Object.keys(G.coords).length;
+        Object.assign(G.coords, got);
+        let ch = Object.keys(G.coords).length !== before;
+        if (res.base && got[res.base] && G.baseName !== res.base){ G.base = got[res.base]; G.baseName = res.base; ch = true; }
+        if (!ch) return;
         saveGeo();
         renderCarrierList();
       })
@@ -2551,16 +2564,7 @@
       mapMsg(waiting ? 'Meklē adreses kartē…' : missing ? (missing + ' ' + (missing === 1 ? 'adrese nav atrasta' : 'adreses nav atrastas') + ' kartē — tās ir sarakstā zemāk') : '');
     }).catch(e => mapMsg('Karti neizdevās ielādēt (' + esc(e.message) + '). Saraksts zemāk strādā.'));
   }
-  function openCard(id){
-    if (LMAP) LMAP.closePopup();
-    return cOpenTask(id);
-    const card = document.querySelector('#carrierContainer .task[data-id="' + CSS.escape(id) + '"]');
-    if (!card) return;
-    card.scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth', block: 'start' });
-    const d = card.querySelector('details.complete');
-    if (d) d.open = true;
-    card.classList.remove('flash'); void card.offsetWidth; card.classList.add('flash');
-  }
+  function openCard(id){ if (LMAP) LMAP.closePopup(); return cOpenTask(id); }
   function setCarrierSort(s){
     state.carrierSort = s;
     if (s !== 'map') state.listSort = s;
@@ -2582,13 +2586,13 @@
       else if (G.status === 'denied') msg = `${IC.alert} Atrašanās vietai nav atļaujas — atļauj to pārlūka iestatījumos <button type="button" class="link-btn" onclick="askLocation(true)">Mēģināt vēlreiz</button>`;
       else msg = `${IC.alert} Atrašanās vietu neizdevās noteikt <button type="button" class="link-btn" onclick="askLocation(true)">Mēģināt vēlreiz</button>`;
     }
-    const sN = 'Tuvākās', sJ = 'Jaunākās', sM = 'Maršruts';
+    const sN = 'Tuvākās', sJ = 'Jaunākās';
     bar.innerHTML = `<div class="seg sort-seg">
         <button type="button" class="${mode !== 'map' ? 'on' : ''}" onclick="setCarrierSort(state.listSort || 'near')">Saraksts</button>
         <button type="button" class="${mode === 'map' ? 'on' : ''}" onclick="setCarrierSort('map')">Karte</button>
       </div>`;
     const sel = mode === 'map' ? '' : `<label class="v2-sortsel"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/></svg><span class="sr">Kārtot</span>
-        <select aria-label="Kārtot" onchange="state.routeI=0;setCarrierSort(this.value)">${[['near', sN], ['new', sJ], ['route', sM]].map(o => `<option value="${o[0]}" ${mode === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></label>`;
+        <select aria-label="Kārtot" onchange="setCarrierSort(this.value)">${[['near', sN], ['new', sJ]].map(o => `<option value="${o[0]}" ${mode === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></label>`;
     if (info) info.innerHTML = (sel || msg) ? `<div class="sort-info">${sel}${msg ? '<span class="msg">' + msg + '</span>' : ''}</div>` : '';
     showMap(mode === 'map');
   }
@@ -2745,6 +2749,25 @@
     return B('', 'Gaida');
   }
 
+  /* Pieteikuma vēsture: soļi (pieteikts → nevarēja izvest → izpildīts/atcelts) + visi notikumi ar laiku (izveidots, labots, atcelts, nevarēja izvest, izpildīts) */
+  function histHtml(t){
+    const lines = String(t.history || '').split('\n').filter(Boolean);
+    if (!lines.length || !/Izveidots/.test(lines[0])) lines.unshift((t.date || '') + ' · ' + 'Izveidots' + (t.requester ? ' (' + t.requester + ')' : ''));
+    if (isDone(t) && !lines.some(l => /Izpildīts|Izvests/.test(l))) lines.push((t.doneAt || '') + ' · ' + 'Izpildīts' + (t.sia ? ' (' + t.sia + ')' : '') + (t.m3Hauled ? ' · ' + fmtM3(t.m3Hauled) + ' m³' : ''));
+    if (isCancelled(t) && !lines.some(l => /Atcelts/.test(l))) lines.push((t.cancelled || '') + ' · ' + 'Atcelts');
+    if (t.problem && !lines.some(l => /Nevarēja izvest/.test(l))) { const m = /^([\d.: ]+) · ([\s\S]*)$/.exec(String(t.problem)); lines.push((m ? m[1] : '') + ' · ' + 'Nevarēja izvest: ' + (m ? m[2] : t.problem)); }
+    const steps = [['ok', 'Pieteikts', shortD(t.date)]];
+    if (t.problem && !isCancelled(t)) steps.push(['warn', 'Nevarēja izvest', shortD(t.problem)]);
+    if (isDone(t)) steps.push(['ok', 'Izpildīts', shortD(t.doneAt)]);
+    else if (isCancelled(t)) steps.push(['bad', 'Atcelts', shortD(t.cancelled)]);
+    else steps.push(['now', 'Gaida izvešanu', t.deadline ? 'līdz ' + shortD(t.deadline) : '']);
+    const items = lines.map(x => { const m = /^([\d.: ]*?) · ([\s\S]*)$/.exec(x);
+      return `<li class="${/Atcelts|Dzēsts/.test(x) ? 'bad' : /Nevarēja/.test(x) ? 'warn' : /Izpildīts|Izvests/.test(x) ? 'ok' : ''}"><p>${esc(m ? m[2] : x)}</p><small>${esc(m && m[1].trim() ? m[1].trim() : 'laiks nav zināms')}</small></li>`; }).join('');
+    return `<div class="u-card pad hist2"><p class="u-cap">Vēsture</p>
+      <div class="tl2">${steps.map(x => `<div class="${x[0]}"><b>${x[1]}</b><small>${esc(x[2] || '') || '&nbsp;'}</small></div>`).join('')}</div>
+      <ol>${items}</ol></div>`;
+  }
+
   /* ===== 8.3 Pieteikums atvērts — atsevišķs ekrāns ===== */
   function openTask(id){ state.tv = String(id); renderTaskView(); }
   function closeTask(){
@@ -2764,9 +2787,6 @@
     else if (l != null && l < 0) note = `<div class="u-note warn">${IC.alertSm}<span>${(-l + ' ' + (-l === 1 ? 'dienu' : 'dienas') + ' kavēts — bija jāizved līdz ' + shortD(t.deadline))}</span></div>`;
     else if (t.urgent) note = `<div class="u-note warn">${IC.alertSm}<span>Steidzami</span></div>`;
     const stTxt = isDone(t) ? 'Izpildīts' : isCancelled(t) ? 'Atcelts' : 'Gaida izvešanu';
-    let lines = String(t.history || '').split('\n').filter(Boolean);
-    if (!lines.length || !/Izveidots/.test(lines[0])) lines.unshift(t.date + ' · ' + 'Izveidots' + (t.requester ? ' (' + t.requester + ')' : ''));
-    const hist = lines.map(x => { const m = /^([\d.: ]*?) · ([\s\S]*)$/.exec(x); return `<div class="tv-h"><span>${esc(m ? shortD(m[1]) : '')}</span><p>${esc(m ? m[2] : x)}</p></div>`; }).join('');
     const ph = thumbsHtml(t.photoBefore, 'Bilde pirms', t.id, 'before') + thumbsHtml(t.photoCarrierBefore, 'Bilde pirms savākšanas', t.id, 'cbefore') + thumbsHtml(t.photoAfter, 'Bilde pēc', t.id, 'after') + (t.problemPhoto ? thumbsHtml(t.problemPhoto, 'Bilde (nevarēja izvest)', '', 'prob') : '');
     const canAdd = isDone(t) && state.unlocked;
     const id = esc(t.id);
@@ -2775,7 +2795,7 @@
     else if (!g && !isDone(t)) main = `<div class="u-btns"><button type="button" class="u-btn line" data-id="${id}" onclick="editTask(this.dataset.id)">${IC.edit}Labot</button><button type="button" class="u-btn red" data-id="${id}" onclick="cancelTaskAsk(this.dataset.id)">${IC.x}Atcelt</button></div>`;
     else if (canAdd) main = `<div class="u-btns"><button type="button" class="u-btn line" data-id="${id}" onclick="editTask(this.dataset.id)">${IC.edit}Labot</button><button type="button" class="u-btn red" data-id="${id}" onclick="deleteTaskAsk(this.dataset.id)">${IC.x}Dzēst</button></div>`;
     v.innerHTML = `<div class="tv-in">
-      <button type="button" class="u-back" onclick="closeTask()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Pieteikumi</button>
+      <button type="button" class="u-back" onclick="closeTask()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>${state.tab === 'task-list' ? 'Pieteikumi' : 'Atpakaļ'}</button>
       <div><h1 class="u-h1" id="tvTitle">${esc(t.address)}</h1><p class="u-sub">${esc([KIND_NAME[kindOf(t)], bagsTxt(t), 'ID ' + t.id].filter(Boolean).join(' · '))}</p></div>
       ${note}
       <div class="u-card">
@@ -2789,7 +2809,7 @@
       ${t.carrierComment ? `<div class="u-card pad tv-c"><small>Izvedējs</small>${esc(t.carrierComment)}</div>` : ''}
       <div class="tv-cap"><span>Bildes</span>${canAdd ? `<button type="button" class="tv-add" data-id="${id}" onclick="addAfterPhotos(this.dataset.id)">Pievienot</button>` : ''}</div>
       <div class="tv-ph">${ph || `<p class="u-sub" style="margin:0">Bilžu nav</p>`}${canAdd ? `<button type="button" class="tv-plus" data-id="${id}" aria-label="Pievienot bildes" onclick="addAfterPhotos(this.dataset.id)">${IC.camLg}</button>` : ''}</div>
-      <div class="u-card"><p class="u-cap">Vēsture</p>${hist}</div>
+      ${histHtml(t)}
       <div class="tv-sec">
         <a class="u-btn soft" href="${mapsUrl(t.address)}" target="_blank" rel="noopener">${IC.pin}Kartē</a>
         <button type="button" class="u-btn soft" data-id="${id}" onclick="shareTask(this.dataset.id)">${IC.share}Dalīties</button>
@@ -2837,10 +2857,9 @@
       + (list.length > 15 ? `<p class="v2-note">un vēl ${list.length - 15}…</p>` : '')) + probHtml;
   }
 
-  /* ---- Salīdzinājums ar iepriekšējo gadu (izv_hist: 2025 — ECO Mineral, m³ un reizes). © VAITKEVIX ---- */
-  function addrKey(s){ return String(s || '').replace(/^.*\|\s*/, '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+  /* Adreses atslēga statistikai («Grīvas iela 9» = «Grīvas 9») */
+  function aKey(s){ return String(s || '').replace(/^.*\|\s*/, '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
     .replace(/\b(iela|gatve|bulvaris|prospekts|dambis)\b/g, '').replace(/[^a-z0-9]/g, ''); }
-  const SHOW_HIST = false;   // 2025 salīdzinājums paslēpts (D1 izv_hist paliek); true = rādīt
   /* Mājas adresē: «Dzelzavas iela 104, 106» → ['DZELZAVAS|104','DZELZAVAS|106'] (apvienoto objektu atpazīšanai) */
   const H_STOP = /^(IELA|GATVE|BULVARIS|PROSPEKTS|DAMBIS|VNI|J|IR|KK|EE)$/;
   function housesOf(a){
@@ -2865,65 +2884,9 @@
     if (hs.length) state.combos.forEach(c => { if (c.h.length > hs.length && hs.every(h => c.h.indexOf(h) >= 0) && (!best || c.h.length > best.h.length)) best = c; });
     return (C[a] = best ? best.a : a);
   }
-  function loadHist(){
-    if (!SHOW_HIST || state.histReq) return; state.histReq = 1;
-    google.script.run.withSuccessHandler(h => { state.hist = Array.isArray(h) ? h : []; if (state.hist.length) renderStatsView(); })
-      .withFailureHandler(() => { state.hist = []; }).getHist();
-  }
-  /* Logs: [no (mēn,diena)] līdz [līdz (mēn,diena)] — salīdzina tikai to pašu periodu abos gados */
-  function cmpWindow(allRows, Y, M){
-    const now = new Date(), cy = now.getFullYear(), cm = now.getMonth(), cd = now.getDate();
-    const ys = allRows.filter(r => r.d.y === Y).map(r => r.d.m * 100 + r.d.d);
-    if (!ys.length) return null;
-    let from = Math.min(...ys), to = Y === cy ? cm * 100 + cd : 1231;
-    if (M !== 'all'){ from = Math.max(from, +M * 100 + 1); to = Math.min(to, +M * 100 + 31); }
-    return from <= to ? { from, to } : null;
-  }
-  /* 2025 veidi = Excel kolonnas (Lapas, Zari, Lielgabarīts, Jaukti rēķini, Citi) — rēķini nav dalīti */
-  const CMP_K = { bags:'Lapas', branches:'Zari', bio:'Bio', bulky:'Lielgabarīts', mixed:'Jaukti rēķini', other:'Būvgruži, citi' };
-  const cmpDot = k => k === 'other' ? '#94a3b8' : k === 'mixed' ? '#a78bfa' : kindDot(k);
-  function wLabel(w){ const f = x => Math.floor(x / 100), d = x => x % 100;
-    return `${d(w.from)}. ${MSHORT[f(w.from)].toLowerCase()} – ${w.to % 100 === 31 && f(w.to) === 11 ? '31. dec' : d(w.to) + '. ' + MSHORT[f(w.to)].toLowerCase()}`; }
-  function cmpData(allRows, Y, M, SK, hasBulky){
-    const H = (state.hist || []).filter(h => h[0] === Y - 1);
-    if (!H.length) return null;
-    const w = cmpWindow(allRows, Y, M); if (!w) return null;
-    const inW = (m, d) => { const x = m * 100 + d; return x >= w.from && x <= w.to; };
-    const inM = (m) => M === 'all' || m === +M;   // «viss gads» vai izvēlētais mēnesis visā garumā
-    const cur = {}, prev = {}, full = {}, byA = {}, tc = { n:0, m3:0 }, tp = { n:0, m3:0 }, tf = { n:0, m3:0 };
-    allRows.forEach(r => { if (r.d.y !== Y || !inW(r.d.m, r.d.d) || !isDone(r.t) || (SK !== 'all' && r.k !== SK)) return;
-      const v = num(r.t.m3Hauled), o = cur[r.k] || (cur[r.k] = { n:0, m3:0 }); o.n++; o.m3 += v; tc.n++; tc.m3 += v; });
-    /* Kopsummā salīdzina tikai veidus, kas ir Izvešanā (lapas, zari, bio; lielgabarīts — ja Izvešanā ir) */
-    const inTot = k => SK !== 'all' ? k === SK : (k === 'bags' || k === 'branches' || k === 'bio' || (hasBulky && k === 'bulky'));
-    const add = (o, k, h) => { const q = o[k] || (o[k] = { n:0, m3:0 }); q.n += h[5]; q.m3 += h[6]; };
-    H.forEach(h => { const k = h[4]; if (k[0] === '_' || (SK !== 'all' && k !== SK)) return;
-      const key = addrKey(canonAddr(h[3])), ak = byA[key] || (byA[key] = { n:0, m3:0, K:{}, fy:{ n:0, m3:0 } });
-      if (inM(h[1] - 1)){ add(full, k, h); if (inTot(k)){ tf.n += h[5]; tf.m3 += h[6]; } ak.fy.n += h[5]; ak.fy.m3 += h[6]; }
-      if (!inW(h[1] - 1, h[2])) return;
-      add(prev, k, h); add(ak.K, k, h); ak.n += h[5]; ak.m3 += h[6];
-      if (inTot(k)){ tp.n += h[5]; tp.m3 += h[6]; } });
-    return { w, cur, prev, full, tc, tp, tf, byA, PY: Y - 1, fyName: M === 'all' ? 'viss gads' : MONTHS[+M] + ' ' + '(viss)' };
-  }
-  function cmpCard(C, Y){
-    if (!C) return '';
-    const live = Y === new Date().getFullYear();
-    const ks = Object.keys(CMP_K).filter(k => (C.cur[k] && C.cur[k].n) || (C.full[k] && C.full[k].n));
-    const z = { n:0, m3:0 }, cell = (o) => o.n ? `${fmt(o.m3, 1)}<small>${o.n}×</small>` : '—';
-    const same = 'tajā pašā periodā';
-    return SEC('Salīdzinājums ar ' + C.PY + (live ? ' · ' + 'tiešraide' : ''),
-      `<p class="v2-note">Tas pats periods abos gados: <b>${wLabel(C.w)}</b>. Izpildītās izvešanas.</p>
-      ${KV('m³ ' + Y, fmt(C.tc.m3, 1), C.PY + ' ' + same + ': ' + fmt(C.tp.m3, 1))}
-      ${KV('Reizes ' + Y, C.tc.n, C.PY + ' ' + same + ': ' + C.tp.n)}
-      ${ks.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Veids</th><th>${Y}</th><th>${C.PY}<small>${wLabel(C.w)}</small></th><th>${C.PY}<small>${C.fyName}</small></th></tr></thead><tbody>
-        ${ks.map(k => `<tr><td><i class="kd" style="--c:${cmpDot(k)}"></i>${CMP_K[k]}</td><td class="m3">${cell(C.cur[k] || z)}</td><td class="m3">${cell(C.prev[k] || z)}</td><td class="m3">${cell(C.full[k] || z)}</td></tr>`).join('')}
-      </tbody></table></div>` : ''}
-      <p class="v2-note">${`${C.PY}. gada dati — ECO Mineral Excel: Lapas ietver arī jauktos rēķinus un viltus izsaukumus, Lielgabarīts — arī būvgružus. Apvienotajiem objektiem mājas saskaitītas kopā.`}</p>`);
-  }
-
 
   function renderStatsView(){
     if (!state.loaded) return;
-    loadHist();
     state.statsDirty = false;
     const top = document.getElementById('statsTop');
     const allRows = state.tasks.map(t => ({ t, d: parseDate(t.date), k: kindOf(t) })).filter(r => r.d);
@@ -2935,14 +2898,17 @@
     const rows = SK === 'all' ? allRows : allRows.filter(r => r.k === SK);
     document.querySelectorAll('#statKindSeg button').forEach(b => b.classList.toggle('on', b.dataset.sk === SK));
 
-    const years = [...new Set(allRows.map(r => r.d.y))].sort((a,b) => b - a);
+    const cxRows = state.cancelled.map(t => ({ t, d: parseDate(t.date), k: kindOf(t) })).filter(r => r.d);
+    const years = [...new Set(allRows.concat(cxRows).map(r => r.d.y))].sort((a,b) => b - a);
     if (!years.length){
       top.innerHTML = emptyState(IC.leafBig, 'Vēl nav datu', 'Statistika parādīsies, kad būs pieteikumi.');
       document.getElementById('addrCard').style.display = 'none';
+      document.getElementById('histCard').style.display = 'none';
       document.getElementById('exportRow').style.display = 'none';
       return;
     }
     document.getElementById('addrCard').style.display = '';
+    document.getElementById('histCard').style.display = '';
     document.getElementById('exportRow').style.display = '';
     const cy = new Date().getFullYear(), cm = new Date().getMonth();
     if (!years.includes(state.statYear)) state.statYear = years.includes(cy) ? cy : years[0];
@@ -2954,7 +2920,7 @@
     const monK = Array.from({length:12}, () => ({ bags:0, branches:0, bio:0, bulky:0 }));
     rows.forEach(r => { if (r.d.y === Y){ addTo(mon[r.d.m], r.t); if (isDone(r.t) && r.k in monK[r.d.m]) monK[r.d.m][r.k] += num(r.t.m3Hauled); } });
     const monAll = Array.from({length:12}, emptyAgg);
-    allRows.forEach(r => { if (r.d.y === Y) addTo(monAll[r.d.m], r.t); });
+    allRows.concat(cxRows).forEach(r => { if (r.d.y === Y) monAll[r.d.m].n++; });
 
 
     document.getElementById('statYear').innerHTML = years.map(y => `<option value="${y}" ${y === Y ? 'selected' : ''}>${(y + '. gads')}</option>`).join('');
@@ -2966,7 +2932,6 @@
     const inPeriod = rows.filter(r => r.d.y === Y && (M === 'all' || r.d.m === +M));
     const P = emptyAgg(); inPeriod.forEach(r => addTo(P, r.t));
     const periodName = M === 'all' ? `${Y}. gadā` : `${MONTHS[+M]} ${Y}`;
-    const CMP = cmpData(allRows, Y, M, SK, hasBulky);
     const avg = P.done ? P.m3 / P.done : 0;
     document.getElementById('pdfPeriod').textContent = '· ' + (M === 'all' ? (Y + '. gads') : MONTHS[+M] + ' ' + Y) + ' ' + 'pa adresēm';
 
@@ -3008,19 +2973,7 @@
     }).join('');
 
 
-    const showBags = SK === 'all' || SK === 'bags';
     const kindName = SK === 'all' ? '' : ' · ' + KIND_META[SK].name;
-    const tot = emptyAgg();
-    const tRows = mon.map((o, i) => {
-      if (!o.n) return '';
-      tot.n += o.n; tot.done += o.done; tot.bags += o.bags; tot.m3 += o.m3;
-      tot.br += o.br; tot.bio += o.bio; tot.bk += o.bk;
-      return `<tr class="click ${String(i) === String(M) ? 'sel' : ''}" onclick="pickMonth(${i}, 1)">
-        <td>${MONTHS[i][0].toUpperCase() + MONTHS[i].slice(1)}</td><td>${o.n}</td><td>${o.done}</td>${showBags ? `<td>${fmt(o.bags)}</td>` : ''}${SK === 'all' ? `<td>${o.br}</td><td>${o.bio}</td>${hasBulky ? '<td>' + o.bk + '</td>' : ''}` : ''}<td class="m3">${fmt(o.m3, 1)}</td></tr>`;
-    }).join('');
-
-    const hrsV = inPeriod.map(r => r.t).filter(t => isDone(t) && t.doneAt).map(t => { const a = parseDT(t.date), b = parseDT(t.doneAt); return a && b && b >= a ? (b - a) / 864e5 : null; }).filter(x => x != null);
-    const spd = hrsV.length ? hrsV.reduce((a, b) => a + b, 0) / hrsV.length : null;
     const nLate = state.tasks.filter(isOverdue).filter(t => !t.problem).length;   // tāpat kā overdueCard (problēmas atsevišķi)
     const kpiTot = 'Kopā' + ' · ' + (M === 'all' ? Y : MONTHS[+M]);
     const chartCard = `<div class="card section-card v2-chart">
@@ -3028,29 +2981,25 @@
         <p class="hint">Pieskarieties mēnesim, lai redzētu tā adreses. ${M !== 'all' ? `<a href="#" onclick="pickMonth('all');return false" style="color:var(--brand);font-weight:800">Rādīt visu gadu</a>` : ''}</p>
         <div class="ychart">${bars}</div>
       </div>`;
+    const nOpen = state.tasks.filter(t => !isDone(t) && (SK === 'all' || kindOf(t) === SK)).length;
     top.innerHTML = `<div class="u-kpis v2-kpis">
+        <div class="u-kpi"><small>Pieteikumi · ${M === 'all' ? Y : MONTHS[+M]}</small><b>${P.n}</b></div>
+        <div class="u-kpi"><small>Izpildīti</small><b>${P.done}</b></div>
         <div class="u-kpi"><small>${kpiTot}</small><b>${fmt(P.m3, 1)} m³</b></div>
         <div class="u-kpi"><small>Vidēji izvešanā</small><b>${fmt(avg, 1)} m³</b></div>
-        <div class="u-kpi"><small>Izvešanas ātrums</small><b>${spd == null ? '—' : fmt(spd, 1) + ' ' + 'd.'}</b></div>
+        <div class="u-kpi"><small>Neizpildīti tagad</small><b>${nOpen}</b></div>
         <div class="u-kpi"><small>Kavēti</small><b class="${nLate ? 'warn' : ''}">${nLate}</b></div>
       </div>` + chartCard + overdueCard() + aiStatsCard(periodName) + `
-      ${cmpCard(CMP, Y)}
       ${speedCard(inPeriod)}
       ${forecastCard(rows)}
       ${SEC('Pa veidiem' + ' · ' + periodName, kindCards)}
-      <p class="u-cap v2-cap">Pa mēnešiem · ${Y}${kindName}</p>
-      <div class="card v2-card">
-        <div class="tbl-wrap"><table class="tbl">
-          <thead><tr><th>Mēnesis</th><th>Pieteik.</th><th>Izpild.</th>${showBags ? '<th>' + 'Maisi' + '</th>' : ''}${SK === 'all' ? '<th>' + 'Zari' + '</th><th>' + 'Bio' + '</th>' + (hasBulky ? '<th>' + 'Lielg.' + '</th>' : '') : ''}<th>m³</th></tr></thead>
-          <tbody>${tRows}</tbody>
-          <tfoot><tr><td>Kopā</td><td>${tot.n}</td><td>${tot.done}</td>${showBags ? `<td>${fmt(tot.bags)}</td>` : ''}${SK === 'all' ? `<td>${tot.br}</td><td>${tot.bio}</td>${hasBulky ? '<td>' + tot.bk + '</td>' : ''}` : ''}<td class="m3">${fmt(tot.m3, 1)}</td></tr></tfoot>
-        </table></div>
-      </div>`;
+      ${monthsCard(rows, SK, hasBulky, kindName)}
+      ${siaCard(inPeriod, periodName)}`;
 
 
     const A = {};   // pa adresēm: apvienotā objekta mājas un rakstības varianti («Grīvas 9» = «Grīvas iela 9») kopā
     inPeriod.forEach(r => {
-      const ca = canonAddr(r.t.address || '—'), k = addrKey(ca) || ca;
+      const ca = canonAddr(r.t.address || '—'), k = aKey(ca) || ca;
       const o = A[k] || (A[k] = Object.assign(emptyAgg(), { name: ca, last: r.t.date.split(' ')[0], lastN: 0 }));
       if (ca.length > o.name.length) o.name = ca;
       const dn = r.d.y * 10000 + r.d.m * 100 + r.d.d; if (dn > o.lastN){ o.lastN = dn; o.last = r.t.date.split(' ')[0]; }
@@ -3058,12 +3007,64 @@
       const kk = (o.K || (o.K = {}))[r.k] || (o.K[r.k] = { n:0, done:0, m3:0 });   // pa veidiem: reizes un m³
       kk.n++; if (isDone(r.t)){ kk.done++; kk.m3 += num(r.t.m3Hauled); }
     });
-    state.addrPY = CMP ? { y: CMP.PY, cy: Y, w: wLabel(CMP.w), fy: CMP.fyName } : null;
-    if (CMP) Object.entries(A).forEach(([key, o]) => { o.prev = CMP.byA[key] || { n:0, m3:0, K:{}, fy:{ n:0, m3:0 } }; });
     state.addrRows = Object.values(A)
       .sort((a,b) => b.m3 - a.m3 || b.n - a.n);
     document.getElementById('addrPeriod').textContent = '· ' + periodName + kindName;
     renderAddrList();
+    state.histRows = rows.concat(SK === 'all' ? cxRows : cxRows.filter(r => r.k === SK)).filter(r => r.d.y === Y && (M === 'all' || r.d.m === +M))
+      .sort((a, b) => (b.d.y * 10000 + b.d.m * 100 + b.d.d) - (a.d.y * 10000 + a.d.m * 100 + a.d.d) || (b.t.rowIndex || 0) - (a.t.rowIndex || 0));
+    state.histN = 30;
+    document.getElementById('histPeriod').textContent = '· ' + periodName + kindName;
+    renderHistList();
+  }
+
+  /* Pa mēnešiem visos periodos (agrāk renderMonthly): pieteikumi, izpildīti, maisi, veidi, m³; jaunākie augšā, «Rādīt vairāk/mazāk» */
+  function monthsCard(rows, SK, hasBulky, kindName){
+    const by = {};
+    rows.forEach(r => { const k = r.d.y * 100 + r.d.m; addTo(by[k] || (by[k] = emptyAgg()), r.t); });
+    const keys = Object.keys(by).map(Number).sort((a, b) => b - a);
+    if (!keys.length) return '';
+    const showBags = SK === 'all' || SK === 'bags', N = 6, open = !!state.monOpen, vis = open ? keys : keys.slice(0, N), tot = emptyAgg();
+    keys.forEach(k => { const o = by[k]; tot.n += o.n; tot.done += o.done; tot.bags += o.bags; tot.m3 += o.m3; tot.br += o.br; tot.bio += o.bio; tot.bk += o.bk; });
+    const Y = state.statYear, M = state.statMonth;
+    const tr = vis.map(k => { const o = by[k], y = Math.floor(k / 100), m = k % 100;
+      return `<tr class="click ${y === Y && String(m) === String(M) ? 'sel' : ''}" onclick="state.statYear=${y};state.statMonth='${m}';renderStatsView();scrollTo({top:0,behavior:'smooth'})">
+        <td>${MONTHS[m][0].toUpperCase() + MONTHS[m].slice(1)} ${y}</td><td>${o.n}</td><td>${o.done}</td>${showBags ? `<td>${fmt(o.bags)}</td>` : ''}${SK === 'all' ? `<td>${o.br}</td><td>${o.bio}</td>${hasBulky ? '<td>' + o.bk + '</td>' : ''}` : ''}<td class="m3">${fmt(o.m3, 1)}</td></tr>`; }).join('');
+    return `<p class="u-cap v2-cap">Pa mēnešiem · visi periodi${kindName}</p>
+      <div class="card v2-card">
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>Mēnesis</th><th>Pieteik.</th><th>Izpild.</th>${showBags ? '<th>Maisi</th>' : ''}${SK === 'all' ? '<th>Zari</th><th>Bio</th>' + (hasBulky ? '<th>Lielg.</th>' : '') : ''}<th>m³</th></tr></thead>
+          <tbody>${tr}</tbody>
+          <tfoot><tr><td>Kopā${keys.length > 1 ? ' (' + keys.length + ' mēn.)' : ''}</td><td>${tot.n}</td><td>${tot.done}</td>${showBags ? `<td>${fmt(tot.bags)}</td>` : ''}${SK === 'all' ? `<td>${tot.br}</td><td>${tot.bio}</td>${hasBulky ? '<td>' + tot.bk + '</td>' : ''}` : ''}<td class="m3">${fmt(tot.m3, 1)}</td></tr></tfoot>
+        </table></div>
+        ${keys.length > N ? `<button type="button" class="v2-more" onclick="state.monOpen=!state.monOpen;renderStatsView()">${open ? 'Rādīt mazāk' : 'Rādīt vairāk (' + keys.length + ' mēn.)'}</button>` : ''}
+      </div>`;
+  }
+  /* Pa izvedējiem (agrāk renderSia): izvešanas, m³, vidējais laiks līdz izvešanai */
+  function siaCard(inPeriod, periodName){
+    const S = {};
+    inPeriod.forEach(r => { if (!isDone(r.t)) return; const k = r.t.sia || '—', o = S[k] || (S[k] = { n:0, m3:0, h:[] }); o.n++; o.m3 += num(r.t.m3Hauled);
+      const a = parseDT(r.t.date), b = parseDT(r.t.doneAt); if (a && b && b >= a) o.h.push((b - a) / 36e5); });
+    const L = Object.entries(S).sort((a, b) => b[1].m3 - a[1].m3 || b[1].n - a[1].n);
+    if (!L.length) return '';
+    const max = Math.max(...L.map(x => x[1].m3), 0.0001);
+    const fH = h => h < 24 ? Math.max(1, Math.round(h)) + ' h' : fmt(Math.round(h / 2.4) / 10, 1) + ' d.';
+    return SEC('Pa izvedējiem · ' + periodName, L.map(([k, o]) => `<div class="u-row v2-sia"><span class="u-t"><b>${esc(k)}</b>
+      <small>${o.n} izvešanas${o.h.length ? ' · vidēji ' + fH(o.h.reduce((s, h) => s + h, 0) / o.h.length) + ' līdz izvešanai' : ''}</small><span class="bar"><i style="width:${(o.m3 / max * 100).toFixed(1)}%"></i></span></span><b class="v2-num">${fmt(o.m3, 1)} m³</b></div>`).join(''));
+  }
+  /* Vēsture: visi ar lietotni pieteiktie (arī atceltie) izvēlētajā periodā; meklēšana pēc adreses; pieskaroties atveras pieteikums */
+  let histTimer;
+  function onHistSearch(v){ clearTimeout(histTimer); histTimer = setTimeout(() => { state.histQ = v; state.histN = 30; renderHistList(); }, 180); }
+  function renderHistList(){
+    const box = document.getElementById('histList'); if (!box) return;
+    const q = String(state.histQ || '').trim().toLowerCase(), all = state.histRows || [];
+    const list = q ? all.filter(r => (String(r.t.address) + ' ' + canonAddr(r.t.address)).toLowerCase().includes(q)) : all;
+    if (!list.length){ box.innerHTML = `<p class="v2-note" style="padding:12px 0">${all.length ? 'Nav atbilstošu pieteikumu.' : 'Šajā periodā nav pieteikumu.'}</p>`; return; }
+    const shown = list.slice(0, state.histN || 30);
+    box.innerHTML = shown.map(r => { const t = r.t;
+      return `<button type="button" class="u-row v2-hrow" data-id="${esc(t.id)}" onclick="openTask(this.dataset.id)"><span class="u-t"><b>${esc(t.address)}</b>
+        <small>${esc([shortD(t.date) + r.d.y, KIND_NAME[kindOf(t)], t.requester, isDone(t) ? (t.sia || '') : '', isDone(t) && t.m3Hauled ? fmtM3(t.m3Hauled) + ' m³' : ''].filter(Boolean).join(' · '))}</small></span>${rowBadge(t)}</button>`; }).join('')
+      + (list.length > shown.length ? `<button type="button" class="v2-more" onclick="state.histN=(state.histN||30)+30;renderHistList()">Rādīt vairāk (${list.length - shown.length})</button>` : '');
   }
 
 
@@ -3358,7 +3359,6 @@
         <span class="u-t"><b title="${esc(a.name)}">${esc(a.name)}</b>
           <small>${a.n} piet. · ${a.done} izpild.${a.bags ? ' · ' + fmt(a.bags) + ' ' + 'maisi' : ''} · pēdējais ${esc(a.last)}</small>
           <small>${KINDS.filter(k => a.K && a.K[k]).map(k => { const x = a.K[k]; return `${KIND_NAME[k]} ${x.done ? x.done + '× · ' + fmt(x.m3, 1) + ' m³' + (x.n > x.done ? ' (+' + (x.n - x.done) + ' ' + 'gaida' + ')' : '') : x.n + ' ' + 'gaida'}`; }).join(' · ')}</small>
-          ${a.prev && a.prev.fy.n && state.addrPY ? `<small>${state.addrPY.y}: ${a.prev.n ? Object.keys(CMP_K).filter(k => a.prev.K[k]).map(k => { const x = a.prev.K[k]; return CMP_K[k] + ' ' + x.n + '× · ' + fmt(x.m3, 1) + ' m³'; }).join(' · ') : 'šajā periodā nebija'} · ${state.addrPY.fy}: ${fmt(a.prev.fy.m3, 1)} m³ · ${a.prev.fy.n}×</small>` : ''}
         </span><b class="v2-num">${fmt(a.m3, 1)} m³</b>
       </div>`).join('');
   }
@@ -3426,7 +3426,6 @@
     pending.sort((a, b) => (b.urgent ? 1 : 0) - (a.urgent ? 1 : 0) || (near
       ? ((km[a.id] == null ? 1e9 : km[a.id]) - (km[b.id] == null ? 1e9 : km[b.id]))
       : b.rowIndex - a.rowIndex));
-    if (state.carrierSort === 'route') pending = routeOrder(pending);
     if (!allPending.length){
       box.innerHTML = emptyState(IC.leafBig, 'Viss izvests!', 'Šobrīd nav neviena neizpildīta pieteikuma.') + carrierDoneHtml();
       renderSortBar();
@@ -3454,8 +3453,8 @@
     const rows = '<div class="card v2-rows">' + pending.map((t, i) => `
       <button type="button" class="u-row" data-id="${esc(t.id)}" onclick="cOpenTask(this.dataset.id)"><span class="u-num">${i + 1}</span>
         <span class="u-t"><b>${esc(t.address)}</b><small>${esc([KIND_NAME[kindOf(t)], bagsTxt(t), kmTxt(t)].filter(Boolean).join(' · '))}</small></span>${rowBadge(t)}</button>`).join('') + '</div>';
-    box.innerHTML = `<button type="button" class="u-back v2-cback" onclick="cClose()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>${state.carrierSort === 'route' ? 'Maršruts' : 'Saraksts'}</button>`
-      + banner + (state.carrierSort === 'route' ? routeCard(pending) : '') + rows + '<div class="list cards">' + pending.map((t, i) => {
+    box.innerHTML = `<button type="button" class="u-back v2-cback" onclick="cClose()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Saraksts</button>`
+      + banner + rows + '<div class="list cards">' + pending.map((t, i) => {
       const r = t.rowIndex;
       return `
       <article class="card task ${t.id === sel ? 'sel' : ''} ${t.urgent ? 'is-urgent' : ''}" data-id="${esc(t.id)}">
@@ -3465,7 +3464,7 @@
             <div class="sub">Pieteikts ${agoTxt(t.date)}</div>
             ${tagsHtml(t)}
           </div>
-          ${state.carrierSort === 'route' ? `<span class="km-pill">Nr. ${i + 1}</span>` : km[t.id] != null ? `<span class="km-pill">${IC.pin} ${km[t.id] < 0.1 ? '&lt;0,1' : '~' + fmt(km[t.id], km[t.id] < 10 ? 1 : 0)} km</span>` : ''}
+          ${km[t.id] != null ? `<span class="km-pill">${IC.pin} ${km[t.id] < 0.1 ? '&lt;0,1' : '~' + fmt(km[t.id], km[t.id] < 10 ? 1 : 0)} km</span>` : ''}
         </div>
         <div class="meta">
           ${metaItem(IC.user, 'Pasūtītājs', t.requester)}
@@ -3476,6 +3475,7 @@
         ${problemHtml(t)}
         ${acceptHtml(t)}
         ${thumbsHtml(t.photoBefore, 'Bilde pirms', t.id, 'before')}
+        ${histHtml(t)}
         <div class="links">
           <a class="chip-link nav-main" href="${navUrl(t.address)}" target="_blank">${IC.pin} Navigēt</a>
           <a class="chip-link waze" href="${wazeUrl(t.address)}" target="_blank" aria-label="Atvērt Waze">${IC.waze} Waze</a>
@@ -3526,7 +3526,7 @@
           </div>
         </details>
       </article>`;
-    }).join('') + '</div>' + dayCardHtml() + carrierDoneHtml() + routeFoot(pending);
+    }).join('') + '</div>' + dayCardHtml() + carrierDoneHtml();
     compToggle();
     if (sel && state.cJump){ state.cJump = false; scrollTo({ top: 0 }); }
     renderSortBar();
@@ -3545,13 +3545,14 @@
 
   /* Izvedēja sadaļā: nesen izpildītie — pievienot bildes pēc, labot, dzēst */
   function carrierDoneHtml(){
-    const all = state.tasks.filter(isDone).filter(t => state.carrierKind === 'all' || kindOf(t) === state.carrierKind);
+    const tm = t => { const d = parseDT(t.doneAt) || parseDT(t.date); return d ? +d : 0; };
+    const all = state.tasks.filter(isDone).filter(t => state.carrierKind === 'all' || kindOf(t) === state.carrierKind).sort((a, b) => tm(b) - tm(a) || b.rowIndex - a.rowIndex);
     if (!all.length) return '';
     const list = all.slice(0, state.carrierDoneN || 20);
     return `<details class="card section-card cdone" ${state.carrierDoneOpen ? 'open' : ''} ontoggle="state.carrierDoneOpen = this.open">
       <summary><b>${IC.check} Izpildītie</b> <span class="mut">· pievienot bildes pēc, labot, dzēst (${all.length})</span></summary>
       ${list.map(t => `<div class="cdone-row" data-drop-id="${esc(t.id)}">
-        <div class="t"><b>${esc(t.address)}</b><small>${esc(String(t.doneAt || t.date).split(' ')[0])} · ${KIND_NAME[kindOf(t)]} · ${fmtM3(t.m3Hauled) || '—'} m³</small></div>
+        <div class="t" role="button" tabindex="0" data-id="${esc(t.id)}" onclick="openTask(this.dataset.id)" onkeydown="if(event.key==='Enter'){event.preventDefault();openTask(this.dataset.id)}"><b>${esc(t.address)}</b><small>${esc(String(t.doneAt || t.date).split(' ')[0])} · ${KIND_NAME[kindOf(t)]} · ${fmtM3(t.m3Hauled) || '—'} m³${t.sia ? ' · ' + esc(t.sia) : ''}</small></div>
         <div class="links">${t.photoAfter ? photoChip(t.photoAfter, 'Bilde pēc', t.id, 'after') : ''}
           <button type="button" class="chip-link" data-id="${esc(t.id)}" onclick="addAfterPhotos(this.dataset.id)">${IC.cam} Pievienot bildes</button>
           <button type="button" class="chip-link ghost" data-id="${esc(t.id)}" onclick="editTask(this.dataset.id)">${IC.edit} Labot</button>
@@ -3925,34 +3926,6 @@
       .withFailureHandler(e => toast(e.message, 'err')).regSave(Object.assign({}, x, { aktivs: x.aktivs ? 0 : 1 }));
   }
   /* ---------- Dienas maršruts: tuvākais kaimiņš no atrašanās vietas (vai bāzes) ---------- */
-  function routeOrder(list){
-    const G = state.geo, o = originLL(); let cur = o ? o.ll : null;
-    const have = list.filter(t => G.coords[cleanAddr(t.address)]), miss = list.filter(t => !G.coords[cleanAddr(t.address)]), out = [];
-    if (!cur && have.length) cur = G.coords[cleanAddr(have[0].address)];
-    const left = have.slice();
-    while (left.length){ let bi = 0, bd = 1e9; left.forEach((t, i) => { const d = distKm(cur, G.coords[cleanAddr(t.address)]); if (d < bd){ bd = d; bi = i; } });
-      const t = left.splice(bi, 1)[0]; t._leg = bd; out.push(t); cur = G.coords[cleanAddr(t.address)]; }
-    return out.concat(miss);
-  }
-  function routeCard(order){
-    if (!order.length) return '';
-    const i = Math.min(state.routeI || 0, order.length - 1), t = order[i], km = order.reduce((s, x) => s + (x._leg && x._leg < 1e8 ? x._leg : 0), 0);
-    return `<div class="card section-card route-card"><h4>${IC.pin} Dienas maršruts · ${(order.length + ' adreses')} · ~${fmt(km * 1.3, 0)} km</h4>
-      <p class="hint" style="margin:0 0 8px">Nr. ${i + 1}: <b>${esc(t.address)}</b></p>
-      <div class="links"><a class="chip-link waze" href="${wazeUrl(t.address)}" target="_blank">${IC.waze} Waze</a>
-        <button type="button" class="chip-link" data-id="${esc(t.id)}" onclick="jumpToTask(this.dataset.id)">${IC.check} Atvērt</button>
-        <button type="button" class="chip-link ghost" onclick="state.routeI=${(i + 1) % order.length};renderCarrierList()">Nākamais →</button></div></div>`;
-  }
-  /* Viena galvenā poga apakšā (Figma 8.4/8.5): «Sākt maršrutu» vai maršrutā / kartē — «Braukt · Waze» */
-  function routeFoot(list){
-    if (!list.length) return '';
-    const mode = state.carrierSort;
-    if (mode === 'route' || mode === 'map'){
-      const t = mode === 'route' ? list[Math.min(state.routeI || 0, list.length - 1)] : list[0];
-      return `<div class="v2-foot"><a class="u-btn" href="${wazeUrl(t.address)}" target="_blank" rel="noopener">${IC.waze}<span>Braukt · Waze</span></a></div>`;
-    }
-    return `<div class="v2-foot"><button type="button" class="u-btn" onclick="state.routeI=0;setCarrierSort('route');scrollTo({top:0,behavior:'smooth'})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Sākt maršrutu</button></div>`;
-  }
   function speedCard(inPeriod){
     const hrs = inPeriod.map(r => r.t).filter(t => isDone(t) && t.doneAt).map(t => {
       const a = parseDT(t.date), b = parseDT(t.doneAt);
@@ -3977,8 +3950,7 @@
     const av = (L) => L.reduce((s, h) => s + h, 0) / L.length;
     const rows = (o) => o.map(([k, L]) => `<tr><td>${esc(k)}</td><td>${L.length}</td><td class="m3">${fmtH(av(L))}</td></tr>`).join('');
     if (!Object.keys(S).length) return '';
-    return `<div class="tbl-wrap" style="margin-top:12px"><table class="tbl"><thead><tr><th>Izvedējs</th><th>Izved.</th><th>Vidēji</th></tr></thead><tbody>${rows(Object.entries(S).sort((a, b) => av(a[1]) - av(b[1])))}</tbody></table></div>`
-      + (Object.keys(M).length > 1 ? `<div class="tbl-wrap" style="margin-top:10px"><table class="tbl"><thead><tr><th>Mēnesis</th><th>Izved.</th><th>Vidēji</th></tr></thead><tbody>${rows(Object.entries(M).sort((a, b) => a[1].o - b[1].o).map(([k, v]) => [k, v.h]))}</tbody></table></div>` : '');
+    return (Object.keys(M).length > 1 ? `<div class="tbl-wrap" style="margin-top:10px"><table class="tbl"><thead><tr><th>Mēnesis</th><th>Izved.</th><th>Vidēji</th></tr></thead><tbody>${rows(Object.entries(M).sort((a, b) => a[1].o - b[1].o).map(([k, v]) => [k, v.h]))}</tbody></table></div>` : '');
   }
   function parseDT(s){
     const m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/.exec(String(s || '').trim());
@@ -4401,6 +4373,27 @@ html[data-sh] .tv-plus{width:76px;height:76px;border-radius:10px;border:1.5px da
 html[data-sh] .tv-h{display:flex;gap:14px;align-items:baseline;padding:9px 0}
 html[data-sh] .tv-h span{flex:none;width:48px;font:800 13px/1.3 var(--u-font);color:var(--u-ink-3)}
 html[data-sh] .tv-h p{margin:0;font:600 15px/1.35 var(--u-font);overflow-wrap:anywhere}
+html[data-sh] .hist2 .u-cap{padding-top:0}
+html[data-sh] .tl2{display:flex;gap:6px;margin:2px 0 12px}
+html[data-sh] .tl2>div{flex:1;min-width:0;padding:8px 10px;border-radius:10px;background:var(--u-mut-bg);color:var(--u-mut)}
+html[data-sh] .tl2>div b{display:block;font:800 13px/1.25 var(--u-font)}
+html[data-sh] .tl2>div small{display:block;font:600 12px/1.3 var(--u-font);opacity:.85}
+html[data-sh] .tl2>.ok{background:var(--u-ok-bg);color:var(--u-ok)}html[data-sh] .tl2>.warn{background:var(--u-warn-bg);color:var(--u-warn)}
+html[data-sh] .tl2>.bad{background:var(--u-bad-bg);color:var(--u-bad)}html[data-sh] .tl2>.now{background:var(--u-info-bg);color:var(--u-info)}
+html[data-sh] .hist2 ol{list-style:none;margin:0;padding:0 0 0 14px;border-left:2px solid var(--u-line)}
+html[data-sh] .hist2 li{position:relative;margin:0 0 10px}
+html[data-sh] .hist2 li:last-child{margin-bottom:0}
+html[data-sh] .hist2 li::before{content:'';position:absolute;left:-20px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--u-ink-3)}
+html[data-sh] .hist2 li.ok::before{background:var(--u-ok)}html[data-sh] .hist2 li.warn::before{background:var(--u-warn)}html[data-sh] .hist2 li.bad::before{background:var(--u-bad)}
+html[data-sh] .hist2 li p{margin:0;font:600 15px/1.35 var(--u-font);color:var(--u-ink);overflow-wrap:anywhere}
+html[data-sh] .hist2 li small{display:block;font:600 12.5px/1.3 var(--u-font);color:var(--u-ink-3)}
+html[data-sh] #carrierContainer .task .hist2{margin:0 0 12px}
+html[data-sh] .v2-more{display:block;width:100%;min-height:48px;margin:4px 0 8px;border:0;border-top:1px solid var(--u-line);background:none;font:800 15px/1.2 var(--u-font);color:var(--u-brand);cursor:pointer}
+html[data-sh] .v2-sia .bar{display:block;height:6px;margin-top:6px;border-radius:3px;background:var(--u-line);overflow:hidden}
+html[data-sh] .v2-sia .bar i{display:block;height:100%;background:var(--u-brand)}
+html[data-sh] .v2-hrow{width:100%;text-align:left;background:none;border-left:0;border-right:0;border-bottom:0;cursor:pointer;font:inherit;color:inherit}
+html[data-sh] .cdone-row .t{cursor:pointer}
+html[data-sh] .tbl tr.click{cursor:pointer}
 html[data-sh] .tv .u-cap{padding-top:12px}
 html[data-sh] .tv-sec{display:flex;gap:10px}html[data-sh] .tv-sec>.u-btn{flex:1;min-height:52px;font-size:16px;text-decoration:none}
 html[data-sh] .tv .u-foot{margin-top:auto}
