@@ -2302,8 +2302,7 @@
       else out.push(`<span class="tag ${left <= 1 ? 'w2' : ''}">${IC.clockSm} Līdz ${dueText(t)}${w >= 1 ? ' · ' + 'gaida' + ' ' + w + ' ' + dWord(w) : ''}</span>`);
     }
     if (t.problem) out.push(`<span class="tag w2">${IC.alertSm} Nevarēja izvest</span>`);
-    if (t.accepted) out.push(`<span class="tag">✓ Pieņemts · ${esc(String(t.accepted).split(' · ')[0])}</span>`);
-    else if (t.declined) out.push(`<span class="tag w2">${IC.alertSm} Izvedējs nevar šajā datumā</span>`);
+    if (t.declined) out.push(`<span class="tag w2">${IC.alertSm} Izvedējs nevar šajā datumā</span>`);
     return out.length ? `<div class="tags">${out.join('')}</div>` : '';
   }
   function accessHtml(t){
@@ -2342,8 +2341,7 @@
     const info = t.declined ? `<div class="prob-note"><b>Nevar šajā datumā${dec ? ' · ' + esc(dec[1]) + ' · ' + esc(dec[2]) : ''}</b>${esc(dec ? dec[3] : t.declined)}</div>` : '';
     if (!state.siaMode) return info;
     const id = esc(t.id);
-    return info + `<div class="links" style="margin-top:8px">${t.accepted ? `<span class="tag">✓ Pieņemts ${esc(String(t.accepted).split(' · ').slice(1).join(' · '))}</span>` : `<button type="button" class="btn btn-primary" data-id="${id}" onclick="carrierAnswer(this.dataset.id, true)">Pieņemu</button>`}
-      <button type="button" class="btn" data-id="${id}" onclick="carrierAnswer(this.dataset.id, false)">Nevaru šajā datumā</button></div>`;
+    return info + `<div class="links" style="margin-top:8px">      <button type="button" class="btn" data-id="${id}" onclick="carrierAnswer(this.dataset.id, false)">Nevaru šajā datumā</button></div>`;
   }
   function carrierAnswer(id, ok){
     let reason = '';
@@ -2500,7 +2498,7 @@
           ${tagsHtml(t)}
           <div class="mp-b"><a class="chip-link map" href="${navUrl(t.address)}" target="_blank">${IC.pin} Navigēt</a>
           <a class="chip-link waze" href="${wazeUrl(t.address)}" target="_blank" aria-label="Atvērt Waze">${IC.waze} Waze</a>
-          <button type="button" class="chip-link" data-id="${esc(t.id)}" onclick="openCard(this.dataset.id)">${IC.check} Atzīmēt izpildi</button></div></div>`);
+          <button type="button" class="chip-link" data-id="${esc(t.id)}" onclick="openCard(this.dataset.id)">${IC.check} Izpildīt</button></div></div>`);
         m.addTo(LLAYER); pts.push(c);
       });
       if (G.here){ L.circleMarker(G.here.ll, { radius: 8, color: '#ffffff', weight: 3, fillColor: '#2563eb', fillOpacity: 1 }).bindTooltip('Tu esi šeit').addTo(LLAYER); pts.push(G.here.ll); }
@@ -3444,7 +3442,7 @@
           <button type="button" class="chip-link ghost" data-id="${esc(t.id)}" onclick="shareTask(this.dataset.id)" aria-label="Dalīties">${IC.share}</button>
         </div>
         <details class="complete" data-r="${r}" ${openRows[r] ? 'open' : ''} ontoggle="compToggle()">
-          <summary>${IC.check} Atzīmēt izpildi ${IC.chev}</summary>
+          <summary>${IC.check} Izpildīt</summary>
           <div class="body">
             <button type="button" class="u-back" onclick="this.closest('details').open=false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Atpakaļ</button>
             <div><h1 class="u-h1">Apstiprināt izpildi</h1><p class="u-sub">${esc(t.address)} · ${esc(KIND_NAME[kindOf(t)])}</p></div>
@@ -4378,7 +4376,10 @@ html[data-sh] .u-num{color:var(--u-ink)}
 /* 8.1: liekais prom — pasūtītājs aizpildās pats (redz tikai admins), lielgabarīts nav pieejams */
 html[data-sh] .field:has(> #requester:disabled),html[data-sh] #bulkyBtn{display:none!important}
 html[data-sh] .v2-rows>.u-row:first-child{border-top:0}
-html[data-sh] #carrierContainer.one details.complete>summary,html[data-sh] #carrierContainer.one .links button[onclick^="problemAsk"]{display:none!important}
+html[data-sh] #carrierContainer.one .links button[onclick^="problemAsk"]{display:none!important}
+html[data-sh] #carrierContainer.one details.complete:not([open]){position:fixed;left:0;right:0;bottom:0;z-index:60;background:linear-gradient(transparent,var(--u-bg) 30%)!important;padding:8px 0 env(safe-area-inset-bottom,0px);border:0!important}
+html[data-sh] #carrierContainer.one{padding-bottom:96px}
+html[data-sh] #carrierContainer details.complete:not([open])>summary{box-shadow:0 6px 20px rgba(15,107,92,.28)}
 html[data-sh] #carrierContainer.one .complete{border-top:0!important}
 @media (max-width:420px){html[data-sh] .brand-text h1{font-size:26px!important}html[data-sh] .topbar .icon-btn{width:38px!important}html[data-sh] .brand-text{min-width:0}}
 /* 8.6 / 8.7 pilnekrāni */
