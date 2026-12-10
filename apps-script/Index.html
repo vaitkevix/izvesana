@@ -3528,9 +3528,9 @@ document.addEventListener('touchmove',function(e){if(e.touches.length>1&&!ok(e))
     pending.forEach(t => { km[t.id] = taskKm(t); });
     if (state.carrierSort === 'route'){
       const o0 = originLL();
-      pending = routeOrder(pending, o0 && o0.ll);   // steidzamie netiek likti pirmie — tikai no tuvākā uz tālāko (steidzamība redzama zīmē)
+      pending = routeOrder(pending, o0 && o0.ll);   // «Maršruts» steidzamību neņem vērā — tikai no tuvākā uz tālāko (steidzamība redzama zīmē); «Tuvākās» steidzamos liek pirmos
       state.routeKm = routeKm(pending, o0 && o0.ll); state.routeN = pending.length;
-    } else pending.sort((a, b) => (near
+    } else pending.sort((a, b) => (state.carrierSort === 'near' ? (b.urgent ? 1 : 0) - (a.urgent ? 1 : 0) : 0) || (near
       ? ((km[a.id] == null ? 1e9 : km[a.id]) - (km[b.id] == null ? 1e9 : km[b.id]))
       : b.rowIndex - a.rowIndex));
     if (!allPending.length){
