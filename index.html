@@ -527,6 +527,7 @@
     input[type=date].input{min-height:48px}
     .map-card{padding:0;overflow:hidden;margin-bottom:14px;position:relative}
     #map{height:min(62vh,520px);width:100%;background:#dfe7e2}
+    #miniMap{height:240px;width:100%;background:#dfe7e2}.mini-route{margin-top:14px}.mini-h{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px 10px;font-size:15px}.mini-h b{font-weight:800}.mini-n span{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#0f6b5c;color:#fff;font:800 12px/1 system-ui,sans-serif;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)}
     .map-msg{position:absolute;left:10px;right:10px;bottom:10px;z-index:500;padding:9px 12px;border-radius:var(--r-md,14px);background:rgba(22,30,27,.82);color:#fff;font-size:12.5px;font-weight:700;text-align:center}
     .mp{min-width:200px;font-family:inherit}
     .mp b{display:block;font-size:14px;margin-bottom:2px}
@@ -1220,6 +1221,7 @@ document.addEventListener('touchmove',function(e){if(e.touches.length>1&&!ok(e))
     <div id="sortInfo"></div>
     <div class="card map-card" id="mapWrap" hidden><div id="map"></div><div class="map-msg" id="mapMsg" hidden></div></div>
     <div id="carrierContainer"></div>
+    <div class="card map-card mini-route" id="miniRoute" hidden><div class="mini-h"><b>Kur jābrauc</b><a id="miniNav" class="link-btn" target="_blank" rel="noopener">Atvērt navigācijā</a></div><div id="miniMap"></div></div>
   </section>
 
   <!-- 4. STATISTIKA -->
@@ -2698,6 +2700,38 @@ document.addEventListener('touchmove',function(e){if(e.touches.length>1&&!ok(e))
       mapMsg(waiting ? 'Meklē adreses kartē…' : missing ? (missing + ' ' + (missing === 1 ? 'adrese nav atrasta' : 'adreses nav atrastas') + ' kartē — tās ir sarakstā zemāk') : '');
     }).catch(e => mapMsg('Karti neizdevās ielādēt (' + esc(e.message) + '). Saraksts zemāk strādā.'));
   }
+  let MMAP = null, MLAYER = null;
+  /* Mini karte saraksta apakšā (tikai «Maršruts»): numurētas pieturas pēc secības + līnija no atrašanās vietas */
+  function updateMini(list){
+    const w = document.getElementById('miniRoute'); if (!w) return;
+    const on = state.carrierSort === 'route' && state.unlocked && list.length;
+    w.hidden = !on; if (!on) return;
+    loadLeaflet().then(() => {
+      if (!MMAP){
+        MMAP = L.map('miniMap', { zoomControl: false, attributionControl: true });
+        L.tileLayer('https:\/\/tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(MMAP);
+        MLAYER = L.layerGroup().addTo(MMAP);
+        try { new ResizeObserver(() => { if (MMAP) MMAP.invalidateSize(); }).observe(document.getElementById('miniMap')); } catch (e) {}
+      }
+      MMAP.invalidateSize(); MLAYER.clearLayers();
+      const o = originLL(), pts = [], stops = [];
+      if (o){ pts.push(o.ll); L.circleMarker(o.ll, { radius: 8, color: '#fff', weight: 3, fillColor: '#2563eb', fillOpacity: 1 }).bindTooltip('Tu esi šeit').addTo(MLAYER); }
+      let n = 0;
+      list.forEach(t => {
+        const c = state.geo.coords[cleanAddr(t.address)]; if (!c) return;
+        n++; pts.push(c); stops.push(t);
+        L.marker(c, { icon: L.divIcon({ className: 'mini-n', html: '<span>' + n + '</span>', iconSize: [24, 24], iconAnchor: [12, 12] }) }).addTo(MLAYER);
+      });
+      if (pts.length > 1) L.polyline(pts, { color: '#0f6b5c', weight: 4, opacity: .85 }).addTo(MLAYER);
+      if (pts.length) MMAP.fitBounds(pts, { padding: [24, 24], maxZoom: 15 });
+      const a = document.getElementById('miniNav'), q = stops.slice(0, 9).map(t => cleanAddr(t.address));
+      if (a && q.length){
+        const last = q[q.length - 1], via = q.slice(0, -1);
+        a.href = 'https:\/\/www.google.com/maps/dir/?api=1&travelmode=driving&destination=' + encodeURIComponent(last) + (via.length ? '&waypoints=' + encodeURIComponent(via.join('|')) : '');
+        a.hidden = false;
+      } else if (a) a.hidden = true;
+    }).catch(() => {});
+  }
   function openCard(id){ if (LMAP) LMAP.closePopup(); return cOpenTask(id); }
   function setCarrierSort(s){
     state.carrierSort = s;
@@ -2728,7 +2762,8 @@ document.addEventListener('touchmove',function(e){if(e.touches.length>1&&!ok(e))
       </div>`;
     const sel = mode === 'map' ? '' : `<label class="v2-sortsel"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/></svg><span class="sr">Kārtot</span>
         <select aria-label="Kārtot" onchange="setCarrierSort(this.value)">${[['near', sN], ['route', sR], ['new', sJ]].map(o => `<option value="${o[0]}" ${mode === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></label>`;
-    if (info) info.innerHTML = (sel || msg) ? `<div class="sort-info">${sel}${msg ? '<span class="msg">' + msg + '</span>' : ''}</div>` : '';
+    const opt = mode === 'map' ? '' : mode === 'route' ? `<button type="button" class="link-btn" onclick="setCarrierSort('near')">Atcelt optimizāciju</button>` : `<button type="button" class="u-btn" style="min-height:44px" onclick="setCarrierSort('route')">Optimizēt maršrutu</button>`;
+    if (info) info.innerHTML = (sel || msg) ? `<div class="sort-info">${sel}${opt}${msg ? '<span class="msg">' + msg + '</span>' : ''}</div>` : '';
     showMap(mode === 'map');
   }
 
@@ -3579,7 +3614,7 @@ document.addEventListener('touchmove',function(e){if(e.touches.length>1&&!ok(e))
       : b.rowIndex - a.rowIndex));
     if (!allPending.length){
       box.innerHTML = emptyState(IC.leafBig, 'Viss izvests!', 'Šobrīd nav neviena neizpildīta pieteikuma.') + carrierDoneHtml();
-      renderSortBar();
+      renderSortBar(); updateMini([]);
       return;
     }
     if (!pending.length){
@@ -3682,6 +3717,7 @@ document.addEventListener('touchmove',function(e){if(e.touches.length>1&&!ok(e))
     compToggle();
     if (sel && state.cJump){ state.cJump = false; scrollTo({ top: 0 }); }
     renderSortBar();
+    updateMini(pending);
     if (state.carrierSort === 'map') updateMap(pending);
 
 
@@ -4560,7 +4596,7 @@ html[data-sh] #carrierContainer:not(.one) .cards{display:none}
 html[data-sh] #carrierContainer.one>*:not(.cards):not(.v2-cback){display:none!important}
 html[data-sh] #carrierContainer.one .v2-cback{display:inline-flex;margin-bottom:12px}
 html[data-sh] #carrierContainer.one .cards .task:not(.sel){display:none}
-html[data-sh] body.c-one .carrier-bar,html[data-sh] body.c-one #sortInfo,html[data-sh] body.c-one #mapWrap,html[data-sh] body.c-one #carrierHead{display:none!important}
+html[data-sh] body.c-one .carrier-bar,html[data-sh] body.c-one #sortInfo,html[data-sh] body.c-one #mapWrap,html[data-sh] body.c-one #miniRoute,html[data-sh] body.c-one #carrierHead{display:none!important}
 html[data-sh] #carrierContainer .v2-rows{margin-bottom:14px}
 html[data-sh] .due-banner .due-row,html[data-sh] .due-banner .hint{display:none!important}
 html[data-sh] .due-banner{padding:12px 14px!important}html[data-sh] .due-banner h4{margin:0!important}
