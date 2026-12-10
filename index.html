@@ -2562,7 +2562,7 @@ document.addEventListener('touchmove',function(e){if(e.touches.length>1&&!ok(e))
     try {
       const g = JSON.parse(localStorage.getItem('izvesana_geo_v1') || '{}');
       state.geo.coords = g.coords || {};
-      state.carrierSort = ['near','new','map'].includes(g.sort) ? g.sort : 'near';
+      state.carrierSort = ['near','route','new','map'].includes(g.sort) ? g.sort : 'near';
     } catch(e){}
   }
   function saveGeo(){
@@ -2618,6 +2618,34 @@ document.addEventListener('touchmove',function(e){if(e.touches.length>1&&!ok(e))
     if (G.here) return { ll: G.here.ll, from: 'gps' };
     if (G.base) return { ll: G.base, from: 'base' };
     return null;
+  }
+  /* Maršruta optimizācija: tuvākā kaimiņa ķēde no sākuma punkta + 2-opt uzlabojumi (atvērts ceļš). Bez koordinātām — beigās. */
+  function routeOrder(items, startLL){
+    const pts = items.filter(t => state.geo.coords[cleanAddr(t.address)]), rest = items.filter(t => !state.geo.coords[cleanAddr(t.address)]);
+    const ll = t => state.geo.coords[cleanAddr(t.address)];
+    const path = [], left = pts.slice(); let cur = startLL;
+    while (left.length){
+      let bi = 0, bd = 1e12;
+      left.forEach((t, i) => { const d = cur ? distKm(cur, ll(t)) : 0; if (d < bd){ bd = d; bi = i; } });
+      const t = left.splice(bi, 1)[0]; path.push(t); cur = ll(t);
+    }
+    const D = (a, b) => distKm(ll(a), ll(b));
+    let better = path.length > 3, guard = 0;
+    while (better && guard++ < 40){
+      better = false;
+      for (let i = 0; i < path.length - 1; i++) for (let j = i + 1; j < path.length; j++){
+        const a = i ? path[i - 1] : null, b = path[i], c = path[j], d = path[j + 1] || null;
+        const before = (a ? D(a, b) : (startLL ? distKm(startLL, ll(b)) : 0)) + (d ? D(c, d) : 0);
+        const after = (a ? D(a, c) : (startLL ? distKm(startLL, ll(c)) : 0)) + (d ? D(b, d) : 0);
+        if (after + 1e-9 < before){ path.splice(i, j - i + 1, ...path.slice(i, j + 1).reverse()); better = true; }
+      }
+    }
+    return path.concat(rest);
+  }
+  function routeKm(list, startLL){
+    let km = 0, cur = startLL;
+    list.forEach(t => { const c = state.geo.coords[cleanAddr(t.address)]; if (!c) return; if (cur) km += distKm(cur, c); cur = c; });
+    return km;
   }
   function taskKm(t){
     const o = originLL(), c = state.geo.coords[cleanAddr(t.address)];
@@ -2703,13 +2731,14 @@ document.addEventListener('touchmove',function(e){if(e.touches.length>1&&!ok(e))
       else if (G.status === 'denied') msg = `${IC.alert} Atrašanās vietai nav atļaujas — atļauj to pārlūka iestatījumos <button type="button" class="link-btn" onclick="askLocation(true)">Mēģināt vēlreiz</button>`;
       else msg = `${IC.alert} Atrašanās vietu neizdevās noteikt <button type="button" class="link-btn" onclick="askLocation(true)">Mēģināt vēlreiz</button>`;
     }
-    const sN = 'Tuvākās', sJ = 'Jaunākās';
+    if (mode === 'route' && o && state.routeKm != null) msg = `${IC.pin} Optimāla secība, ~${Math.round(state.routeKm)} km kopā (${state.routeN} pieturas)` + (o.from === 'gps' ? '' : ' no bāzes');
+    const sN = 'Tuvākās', sR = 'Maršruts', sJ = 'Jaunākās';
     bar.innerHTML = `<div class="seg sort-seg">
         <button type="button" class="${mode !== 'map' ? 'on' : ''}" onclick="setCarrierSort(state.listSort || 'near')">Saraksts</button>
         <button type="button" class="${mode === 'map' ? 'on' : ''}" onclick="setCarrierSort('map')">Karte</button>
       </div>`;
     const sel = mode === 'map' ? '' : `<label class="v2-sortsel"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/></svg><span class="sr">Kārtot</span>
-        <select aria-label="Kārtot" onchange="setCarrierSort(this.value)">${[['near', sN], ['new', sJ]].map(o => `<option value="${o[0]}" ${mode === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></label>`;
+        <select aria-label="Kārtot" onchange="setCarrierSort(this.value)">${[['near', sN], ['route', sR], ['new', sJ]].map(o => `<option value="${o[0]}" ${mode === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></label>`;
     if (info) info.innerHTML = (sel || msg) ? `<div class="sort-info">${sel}${msg ? '<span class="msg">' + msg + '</span>' : ''}</div>` : '';
     showMap(mode === 'map');
   }
@@ -3552,7 +3581,12 @@ document.addEventListener('touchmove',function(e){if(e.touches.length>1&&!ok(e))
     }
     const km = {};
     pending.forEach(t => { km[t.id] = taskKm(t); });
-    pending.sort((a, b) => (b.urgent ? 1 : 0) - (a.urgent ? 1 : 0) || (near
+    if (state.carrierSort === 'route'){
+      const o0 = originLL(), urg = pending.filter(t => t.urgent), oth = pending.filter(t => !t.urgent);
+      const first = routeOrder(urg, o0 && o0.ll), startB = first.length && state.geo.coords[cleanAddr(first[first.length - 1].address)] || (o0 && o0.ll);
+      pending = first.concat(routeOrder(oth, startB));
+      state.routeKm = routeKm(pending, o0 && o0.ll); state.routeN = pending.length;
+    } else pending.sort((a, b) => (b.urgent ? 1 : 0) - (a.urgent ? 1 : 0) || (near
       ? ((km[a.id] == null ? 1e9 : km[a.id]) - (km[b.id] == null ? 1e9 : km[b.id]))
       : b.rowIndex - a.rowIndex));
     if (!allPending.length){
