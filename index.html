@@ -2619,7 +2619,7 @@ document.addEventListener('touchmove',function(e){if(e.touches.length>1&&!ok(e))
     if (G.base) return { ll: G.base, from: 'base' };
     return null;
   }
-  /* Maršruta optimizācija: tuvākā kaimiņa ķēde no sākuma punkta + 2-opt uzlabojumi (atvērts ceļš). Bez koordinātām — beigās. */
+  /* Maršruta optimizācija: tuvākā kaimiņa ķēde: sāk ar tuvāko, katru reizi uz tuvāko nākamo (no tuvāka uz tālāko). Bez koordinātām — beigās. */
   function routeOrder(items, startLL){
     const pts = items.filter(t => state.geo.coords[cleanAddr(t.address)]), rest = items.filter(t => !state.geo.coords[cleanAddr(t.address)]);
     const ll = t => state.geo.coords[cleanAddr(t.address)];
@@ -2628,17 +2628,6 @@ document.addEventListener('touchmove',function(e){if(e.touches.length>1&&!ok(e))
       let bi = 0, bd = 1e12;
       left.forEach((t, i) => { const d = cur ? distKm(cur, ll(t)) : 0; if (d < bd){ bd = d; bi = i; } });
       const t = left.splice(bi, 1)[0]; path.push(t); cur = ll(t);
-    }
-    const D = (a, b) => distKm(ll(a), ll(b));
-    let better = path.length > 3, guard = 0;
-    while (better && guard++ < 40){
-      better = false;
-      for (let i = 0; i < path.length - 1; i++) for (let j = i + 1; j < path.length; j++){
-        const a = i ? path[i - 1] : null, b = path[i], c = path[j], d = path[j + 1] || null;
-        const before = (a ? D(a, b) : (startLL ? distKm(startLL, ll(b)) : 0)) + (d ? D(c, d) : 0);
-        const after = (a ? D(a, c) : (startLL ? distKm(startLL, ll(c)) : 0)) + (d ? D(b, d) : 0);
-        if (after + 1e-9 < before){ path.splice(i, j - i + 1, ...path.slice(i, j + 1).reverse()); better = true; }
-      }
     }
     return path.concat(rest);
   }
