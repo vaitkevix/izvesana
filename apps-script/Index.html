@@ -2611,6 +2611,7 @@ document.addEventListener('touchmove',function(e){if(e.touches.length>1&&!ok(e))
         LMAP = L.map('map', { zoomControl: true, attributionControl: true }).setView([56.95, 24.11], 12);
         L.tileLayer('https:\/\/tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(LMAP);
         LLAYER = L.layerGroup().addTo(LMAP);
+        try { new ResizeObserver(() => { if (LMAP) LMAP.invalidateSize(); }).observe(document.getElementById('map')); } catch (e) {}   // karte pati pielāgojas, ja konteiners maina izmēru (nelādējas tikai stūrī)
       }
       LMAP.invalidateSize();
       LLAYER.clearLayers();
