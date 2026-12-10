@@ -3571,11 +3571,10 @@ document.addEventListener('touchmove',function(e){if(e.touches.length>1&&!ok(e))
     const km = {};
     pending.forEach(t => { km[t.id] = taskKm(t); });
     if (state.carrierSort === 'route'){
-      const o0 = originLL(), urg = pending.filter(t => t.urgent), oth = pending.filter(t => !t.urgent);
-      const first = routeOrder(urg, o0 && o0.ll), startB = first.length && state.geo.coords[cleanAddr(first[first.length - 1].address)] || (o0 && o0.ll);
-      pending = first.concat(routeOrder(oth, startB));
+      const o0 = originLL();
+      pending = routeOrder(pending, o0 && o0.ll);   // steidzamie netiek likti pirmie — tikai no tuvākā uz tālāko (steidzamība redzama zīmē)
       state.routeKm = routeKm(pending, o0 && o0.ll); state.routeN = pending.length;
-    } else pending.sort((a, b) => (b.urgent ? 1 : 0) - (a.urgent ? 1 : 0) || (near
+    } else pending.sort((a, b) => (near
       ? ((km[a.id] == null ? 1e9 : km[a.id]) - (km[b.id] == null ? 1e9 : km[b.id]))
       : b.rowIndex - a.rowIndex));
     if (!allPending.length){
