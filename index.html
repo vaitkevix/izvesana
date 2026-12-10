@@ -47,7 +47,7 @@
   })();
   </script>
 <script>/*SH viena saite: lietotne strādā tikai portālā vaitkevix.cloud/sh. © VAITKEVIX*/(function(){try{if(window.top!==window)return}catch(e){return}var h=location.hash.slice(1);location.replace('https://vaitkevix.cloud/sh/#izv'+(h?'/'+h:''))})()</script>
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <script>try{localStorage.setItem('sh_lang','lv')}catch(e){}/* tikai latviešu (2026-12-08) */</script>
   <script src="https://vaitkevix.cloud/sh/ui/sh-i18n.js?v=2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1014,6 +1014,11 @@
     .kind-filter b,.tab .count{font-size:11px!important}
     @media (max-width:440px){.kind small{font-size:11px}}
 </style>
+<!--SH-NOZOOM--><style>html{touch-action:manipulation}@media (max-width:820px){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]):not([type=button]):not([type=submit]),select,textarea{font-size:16px!important}}</style>
+<script>/* Bez pietuvināšanas (iOS Safari ignorē user-scalable); kartes (.leaflet-container) un [data-zoomable] netiek aiztikti. © VAITKEVIX */
+(function(){if(window.__shNz)return;window.__shNz=1;function ok(e){var t=e.target;return t&&t.closest&&t.closest('.leaflet-container,[data-zoomable]')}
+['gesturestart','gesturechange','gestureend'].forEach(function(n){document.addEventListener(n,function(e){if(!ok(e))e.preventDefault()},{passive:false})});
+document.addEventListener('touchmove',function(e){if(e.touches.length>1&&!ok(e))e.preventDefault()},{passive:false})})();</script><!--/SH-NOZOOM-->
 
 <!--SH-THEME--><script>/*SH tēma: kopīga ar portālu (sh_theme), mainās uzreiz*/(function(d){d.setAttribute("data-sh","izv");function a(t){d.setAttribute("data-theme",t==="dark"?"dark":"light")}try{a(localStorage.getItem("sh_theme"))}catch(e){}addEventListener("storage",function(e){if(e.key==="sh_theme")a(e.newValue)});addEventListener("message",function(e){var m=e.data;if(e.origin===location.origin&&m&&m.sh==="theme")a(m.t)})})(document.documentElement)</script><!--/SH-THEME-->
 </head>
