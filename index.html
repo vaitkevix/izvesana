@@ -1221,7 +1221,7 @@ document.addEventListener('touchmove',function(e){if(e.touches.length>1&&!ok(e))
     <div id="sortInfo"></div>
     <div class="card map-card" id="mapWrap" hidden><div id="map"></div><div class="map-msg" id="mapMsg" hidden></div></div>
     <div id="carrierContainer"></div>
-    <div class="card map-card mini-route" id="miniRoute" hidden><div class="mini-h"><b>Kur jābrauc</b><a id="miniNav" class="link-btn" target="_blank" rel="noopener">Atvērt navigācijā</a></div><div id="miniMap"></div></div>
+    <div class="card map-card mini-route" id="miniRoute" hidden><div class="mini-h"><span><b>Kur jābrauc</b> <small id="miniKm" style="font-weight:600;color:var(--ink-3,#6b7772)"></small></span><a id="miniNav" class="link-btn" target="_blank" rel="noopener">Atvērt navigācijā</a></div><div id="miniMap"></div></div>
   </section>
 
   <!-- 4. STATISTIKA -->
@@ -2701,6 +2701,18 @@ document.addEventListener('touchmove',function(e){if(e.touches.length>1&&!ok(e))
     }).catch(e => mapMsg('Karti neizdevās ielādēt (' + esc(e.message) + '). Saraksts zemāk strādā.'));
   }
   let MMAP = null, MLAYER = null;
+  const ROADC = {};
+  /* Ceļa ģeometrija starp punktiem secībā (publiskais OSRM serveris; sūta tikai koordinātas). Kešo pēc punktiem. */
+  function roadRoute(pts){
+    if (pts.length < 2 || pts.length > 25) return Promise.resolve(null);
+    const key = pts.map(p => p[0].toFixed(4) + ',' + p[1].toFixed(4)).join(';');
+    if (ROADC[key]) return ROADC[key];
+    const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 8000);
+    return ROADC[key] = fetch('https:\/\/router.project-osrm.org/route/v1/driving/' + pts.map(p => p[1].toFixed(5) + ',' + p[0].toFixed(5)).join(';') + '?overview=full&geometries=geojson', { signal: ac.signal })
+      .then(r => r.ok ? r.json() : null)
+      .then(j => { clearTimeout(tm); const rt = j && j.code === 'Ok' && j.routes && j.routes[0]; if (!rt) { delete ROADC[key]; return null; } return { ll: rt.geometry.coordinates.map(c => [c[1], c[0]]), km: rt.distance / 1000, min: rt.duration / 60 }; })
+      .catch(() => { clearTimeout(tm); delete ROADC[key]; return null; });
+  }
   /* Mini karte saraksta apakšā (tikai «Maršruts»): numurētas pieturas pēc secības + līnija no atrašanās vietas */
   function updateMini(list){
     const w = document.getElementById('miniRoute'); if (!w) return;
@@ -2722,7 +2734,14 @@ document.addEventListener('touchmove',function(e){if(e.touches.length>1&&!ok(e))
         n++; pts.push(c); stops.push(t);
         L.marker(c, { icon: L.divIcon({ className: 'mini-n', html: '<span>' + n + '</span>', iconSize: [24, 24], iconAnchor: [12, 12] }) }).addTo(MLAYER);
       });
-      if (pts.length > 1) L.polyline(pts, { color: '#0f6b5c', weight: 4, opacity: .85 }).addTo(MLAYER);
+      const km0 = document.getElementById('miniKm'); if (km0) km0.textContent = '';
+      const straight = pts.length > 1 ? L.polyline(pts, { color: '#0f6b5c', weight: 3, opacity: .55, dashArray: '6 8' }).addTo(MLAYER) : null;
+      if (straight) roadRoute(pts).then(r => {   // maršruts pa brauktuvēm (OSRM); ja neizdodas — paliek taisnā raustītā līnija
+        if (!r || !MLAYER.hasLayer(straight)) return;
+        MLAYER.removeLayer(straight);
+        L.polyline(r.ll, { color: '#0f6b5c', weight: 5, opacity: .9 }).addTo(MLAYER).bringToBack();
+        const k = document.getElementById('miniKm'); if (k) k.textContent = '· ' + fmt(r.km, r.km < 10 ? 1 : 0) + ' km · ~' + Math.max(1, Math.round(r.min)) + ' min pa ceļiem';
+      });
       if (pts.length) MMAP.fitBounds(pts, { padding: [24, 24], maxZoom: 15 });
       const a = document.getElementById('miniNav'), q = stops.slice(0, 9).map(t => cleanAddr(t.address));
       if (a && q.length){
